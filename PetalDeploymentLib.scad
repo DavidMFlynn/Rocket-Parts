@@ -58,7 +58,7 @@ PD_PetalHub(OD=BT75Coupler_OD,
 						SkirtLen=10, 
 					CenterHole_d=0);
 /**/
-// PD_NC_PetalHub(OD=BT75Coupler_OD, nPetals=3, HasReplaceableSpringHolder=false, nRopes=3, ShockCord_a=-1, HasThreadedCore=false, ST_DSpring_ID=SE_Spring_CS4323_ID(), ST_DSpring_OD=SE_Spring_CS4323_OD(), CouplerTube_ID=0, CouplerTubeLen=0);
+// PD_NC_PetalHub(OD=BT75Coupler_OD, nPetals=3, HasReplaceableSpringHolder=false, nRopes=3, ShockCord_a=-1, HasThreadedCore=false, ST_DSpring_ID=SE_Spring_CS4323_ID(), ST_DSpring_OD=SE_Spring_CS4323_OD(), CouplerTube_ID=0, CouplerTubeLen=0, CenterHole_d=OD>80? SpringHole_ID : 21);
 //
 // *** Used to prevent drag separation ***
 // rotate([0,-90,0]) PD_PetalLockCatch(OD=BT98Coupler_OD, ID=BT98Coupler_ID, Wall_t=1.8, Len=30, LockStop=false);
@@ -945,11 +945,11 @@ module PD_SmallPetalHub(OD=ULine38Body_ID,
 // PD_SmallPetalHub();
 
 module PD_NC_PetalHub(OD=BT75Coupler_OD, nPetals=3, HasReplaceableSpringHolder=false, nRopes=3, ShockCord_a=-1, HasThreadedCore=false,
-				ST_DSpring_ID=SE_Spring_CS4323_ID(), ST_DSpring_OD=SE_Spring_CS4323_OD(), CouplerTube_ID=0, CouplerTubeLen=0){
+				ST_DSpring_ID=SE_Spring_CS4323_ID(), ST_DSpring_OD=SE_Spring_CS4323_OD(), CouplerTube_ID=0, CouplerTubeLen=0,
+				CenterHole_d=OD>80? SpringHole_ID : 21){
 				
 	BodyTube_L=(CouplerTube_ID>0)? 10:20;
 	SpringHole_ID=ST_DSpring_ID-IDXtra*2-4.4;
-	CenterHole_d=OD>80? SpringHole_ID : 21;
 	
 	SkirtLen=(CouplerTubeLen==0)? BodyTube_L:CouplerTubeLen;
 	echo(SkirtLen=SkirtLen);

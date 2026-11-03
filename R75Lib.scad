@@ -153,7 +153,7 @@ module R75_UpperRailGuideMount(Body_ID=Body_ID, MotorTube_OD=MotorTube_OD, Len=2
 				}
 				
 				// Rail guide bolts
-				translate([0, Body_ID/2-Wall_t+Overlap, Len/2]) {
+				translate([0, Body_ID/2-Wall_t+Overlap, Len/2]) hull(){
 					translate([0,0,6.35]) rotate([90,0,0]) cylinder(d=12, h=Body_ID/2-MotorTube_OD/2-IDXtra-Wall_t);
 					translate([0,0,-6.35]) rotate([90,0,0]) cylinder(d=12, h=Body_ID/2-MotorTube_OD/2-IDXtra-Wall_t);
 				}
@@ -297,50 +297,60 @@ module R75_MotorTubeTopperTR(OD=ULineH75Body_ID, ID=ULine38Body_OD, MT_ID=ULine3
 
 // R75_MotorTubeTopperTR();
 
-module R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID, nBolts=3, HasLargeInnerBearing=false){
+module R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID, nBolts=3, HasLargeInnerBearing=false, HasAlTube=true){
 	Tube_d=12.7;
 	Tube_Z=19.5;
 	Tube_a=-70;
 	TubeSlot_w=35;
 	TubeOffset_X=10;
-	
 	Wall_t=3;
+	Skirt_Len=HasAlTube? Tube_d+Wall_t+0.2:15;
+	
 	BoltInset=7.5;
 	Skirt_H=8;
-	Bolt_a=(nBolts==3)? 0:-25; // 3 or 4 bolts
+	Bolt_a=200; 
 	
 	difference(){
 		union(){
 			STB_BallRetainerTop(Body_ID=Body_ID, Outer_OD=Body_OD, Engagement_d=Body_ID, nLockBalls=nLockBalls,
-				HasIntegratedCouplerTube=true, IntegratedCouplerSkirtLen=Tube_d+Wall_t+0.2, 
-				nBolts=nBolts, Bolt_a=200, IntegratedCouplerLenXtra=-10, HasSecondServo=false, UsesBigServo=false, 
+				HasIntegratedCouplerTube=true, IntegratedCouplerSkirtLen=Skirt_Len, 
+				nBolts=nBolts, Bolt_a=Bolt_a, IntegratedCouplerLenXtra=-10, HasSecondServo=false, UsesBigServo=false, 
 				Engagement_Len=Engagement_Len, HasLargeInnerBearing=HasLargeInnerBearing, Xtra_r=0.2);
 			
 			//translate([0,0,Tube_Z]) 
 			//	Tube(OD=Body_ID, ID=Body_ID-IDXtra-Wall_t*2, Len=Tube_d/2+Wall_t, myfn=$preview? 90:360);
 			
 			// Shock cord retention
-			difference(){
-				rotate([0,0,Tube_a]) 
-				hull(){
-					translate([TubeOffset_X,0,Tube_Z]) rotate([90,0,0]) 
-						cylinder(d=Tube_d+Wall_t*2, h=Body_ID-2, center=true);
-					translate([TubeOffset_X,0,8.5]) 
-						cube([Tube_d+6, Body_ID-2, 1], center=true);
-				} // hull
-				
-				rotate([0,0,Tube_a]) hull(){
-					translate([TubeOffset_X,0,Tube_Z]) rotate([90,0,0]) cylinder(d=Tube_d+7, h=TubeSlot_w, center=true);
-					translate([TubeOffset_X,0,8.4]) 
-						cube([Tube_d+6+Overlap, TubeSlot_w,1], center=true);
-					}
-				// Trim outside
-				Tube(OD=Body_OD+20, ID=Body_ID-1, Len=50, myfn=$preview? 90:360);
-			} // difference
+			if (HasAlTube)
+				difference(){
+					rotate([0,0,Tube_a]) 
+					hull(){
+						translate([TubeOffset_X,0,Tube_Z]) rotate([90,0,0]) 
+							cylinder(d=Tube_d+Wall_t*2, h=Body_ID-2, center=true);
+						translate([TubeOffset_X,0,8.5]) 
+							cube([Tube_d+6, Body_ID-2, 1], center=true);
+					} // hull
+					
+					rotate([0,0,Tube_a]) hull(){
+						translate([TubeOffset_X,0,Tube_Z]) rotate([90,0,0]) cylinder(d=Tube_d+7, h=TubeSlot_w, center=true);
+						translate([TubeOffset_X,0,8.4]) 
+							cube([Tube_d+6+Overlap, TubeSlot_w,1], center=true);
+						}
+					// Trim outside
+					Tube(OD=Body_OD+20, ID=Body_ID-1, Len=50, myfn=$preview? 90:360);
+					
+					// Bolt  holes
+					if (nBolts>0)
+						translate([0,0,Engagement_Len/2+3+BoltInset])
+							for (j=[0:nBolts-1]) rotate([0,0,360/nBolts*j+Bolt_a]) 
+								translate([0,Body_ID/2+5,0]) rotate([-90,0,0]) #Bolt4Hole();
+				} // difference
 		} // union
 	
 		// Al Tube hole
-		rotate([0,0,Tube_a]) translate([TubeOffset_X,0,Tube_Z]) rotate([90,0,0]) cylinder(d=Tube_d, h=Body_OD, center=true);
+		if (HasAlTube)
+			rotate([0,0,Tube_a]) translate([TubeOffset_X,0,Tube_Z]) 
+				rotate([90,0,0]) cylinder(d=Tube_d, h=Body_OD, center=true);
 		
 		/*
 		//Bolt holes for ebay
@@ -352,7 +362,7 @@ module R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID, nBolts=3, HasLargeI
 } // R75_BallRetainerTop
 
 //  R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID);
-// R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID, nBolts=3, HasLargeInnerBearing=true);
+// R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID, nBolts=6, HasLargeInnerBearing=true);
 
 module R75_BallRetainerTopTest(Body_OD=Body_OD, Body_ID=Body_ID, HasLargeInnerBearing=false){
   // test of thick walled e-bay
@@ -411,7 +421,7 @@ module R75_BallRetainerTopTest(Body_OD=Body_OD, Body_ID=Body_ID, HasLargeInnerBe
 	} // difference
 } // R75_BallRetainerTopTest
 
-//  R75_BallRetainerTopTest(Body_OD=Body_OD, Body_ID=Body_ID);
+//  R75_BallRetainerTopTest(Body_OD=Body_OD, Body_ID=Body_ID, HasLargeInnerBearing=true);
 
 module R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=false, HasLargeInnerBearing=false){
 	// PD_Ring is required to attach the petal hub because 3 balls isn't good enough and 5 won't line up.
@@ -442,6 +452,13 @@ module R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=false, HasLargeInnerBe
 
 	} // difference
 	
+	if (HasPD_Ring && HasLargeInnerBearing)
+		translate([0,0,-Engagement_Len/2-PD_Ring_h]) difference(){
+			cylinder(d=17, h=PD_Ring_h);
+			
+			translate([0,0,-Overlap]) cylinder(d=14, h=PD_Ring_h+Overlap*2);
+		} // difference
+	
 	// Shock cord hole
 	if (HasPD_Ring && !HasLargeInnerBearing)
 		difference(){
@@ -455,8 +472,8 @@ module R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=false, HasLargeInnerBe
 		} // difference
 } // R75_BallRetainerBottom
 
-// R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=false);
-// R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=true);
+// R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=false, HasLargeInnerBearing=true);
+// R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=true, HasLargeInnerBearing=true);
 
 module R75_PetalHub(OD=BT75Coupler_OD, nPetals=nPetals, nBolts=nPetals*2, Skirt_h=1, HasCenterHole=false){
 	ShockCord_a=45;

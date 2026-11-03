@@ -108,13 +108,6 @@ module EB_AltDoor(Tube_OD=BT98Body_OD, BlankDoor=false, IsLoProfile=false, EndFl
 
 //EB_AltDoor(Tube_OD=BT98Body_OD);
 
-module EB_RocketServo2Door(Tube_OD=BT98Body_OD, HasMagSwitch=false, HasBatt=false, BlankDoor=false, EndFlat_t=0.3){
-	RocketServo2Door(Tube_OD=Tube_OD, Door_X=EB_BattDoor_X(Tube_OD=Tube_OD), 
-						HasMagSwitch=HasMagSwitch, HasBatt=HasBatt, BlankDoor=BlankDoor, EndFlat_t=EndFlat_t);
-} // EB_RocketServoDoor
-
-// EB_RocketServoDoor();
-
 module EB_BattDoor(Tube_OD=BT98Body_OD, HasSwitch=false, TallDoor=false, DoubleBatt=false, BlankDoor=false){
 	Batt_Door(Tube_OD=Tube_OD, Door_X=EB_BattDoor_X(Tube_OD=Tube_OD), InnerTube_OD=0, HasSwitch=HasSwitch, TallDoor=TallDoor, DoubleBatt=DoubleBatt, BlankDoor=BlankDoor);
 } // EB_BattDoor

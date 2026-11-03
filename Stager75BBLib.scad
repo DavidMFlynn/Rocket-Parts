@@ -3,7 +3,7 @@
 // Filename: Stager75BBLib.scad
 // by David M. Flynn
 // Created: 8/14/2024 
-// Revision: 1.0.7  7/1/2026
+// Revision: 1.0.9  10/24/2026
 // Units: mm
 // ***********************************
 //  ***** Notes *****
@@ -29,8 +29,10 @@
 //
 //  ***** History *****
 //
-function Stager75BBLib_Rev()="Stager75BBLib Rev. 1.0.7";
+function Stager75BBLib_Rev()="Stager75BBLib Rev. 1.0.9";
 echo(Stager75BBLib_Rev());
+// 1.0.9  10/24/2026   Fixes for ServoHD0411MG_ID
+// 1.0.8  9/2/2026     Added HD0411MG servo. Fixed Arming hole position in Mech.
 // 1.0.7  7/1/2026     Fixed bearing covet bolt hole intrution.
 // 1.0.6  9/29/2025    Smaller lighter bearing 6705 for 65mm version.
 // 1.0.5  9/4/2025     A little bit of cleanup for viewing.
@@ -69,7 +71,7 @@ echo(Stager75BBLib_Rev());
 // Stager_OuterBearingCover(Tube_OD=DefaultBody_OD, nLocks=Default_nLocks); // Secures Outer Race of Main Bearing
 //
 // Stager_Indexer(Tube_OD=DefaultBody_OD, nLocks=Default_nLocks); // Secures Inner Race of Main Bearing and has Lock Stops
-// Stager_ServoPlate(Tube_OD=DefaultBody_OD, Skirt_ID=DefaultBody_ID, nLocks=Default_nLocks, OverCenter=IDXtra+0.8, Servo_ID=DefaultServo);
+// Stager_ServoPlate(Tube_OD=DefaultBody_OD, Skirt_ID=DefaultBody_ID, nLocks=Default_nLocks, OverCenter=IDXtra+0.8, Servo_ID=DefaultServo, ServoRotation_a=0);
 // Stager_ServoMount(Servo_ID=DefaultServo);
 //
 // ***********************************
@@ -97,6 +99,8 @@ echo(Stager75BBLib_Rev());
 include<TubesLib.scad>
 use<LD-20MGServoLib.scad>
 use<SG90ServoLib.scad>
+use<HD0411MGServoLib.scad>
+
 //include<CommonStuffSAEmm.scad>
 
 Overlap=0.05;
@@ -172,6 +176,7 @@ DefaultCollarLen=16;
 ServoMG90S_ID=0; // 11 gram micro servo
 ServoMS75_ID=1;  // 21 gram mini servo
 ServoMZ996_ID=2; // 55 gram standard servo
+ServoHD0411MG_ID=3; // 13 gram HobbyPark Micro 
 
 /*
 // constants for 98mm stager
@@ -318,9 +323,9 @@ module ShowStagerAssy(Tube_OD=DefaultBody_OD, Tube_ID=DefaultBody_ID, nLocks=Def
 
 module Stager_ServoMountBoltPattern(IsAEnd=true, Servo_ID=DefaultServo){
 // copied from Stager3Lib.scad
-	ServoBoltSpace=[11,10+Bolt4Inset,12.5+Bolt4Inset];
-	BoltOffsetA=[-8.5,-9.5,-13];
-	BoltOffsetB=[18.5,24,34];
+	ServoBoltSpace=[11,10+Bolt4Inset,12.5+Bolt4Inset,11];
+	BoltOffsetA=[-8.5,-9.5,-13,-8.5];
+	BoltOffsetB=[18.5,24,34,18.5];
 	
 	if (IsAEnd){
 		translate([BoltOffsetA[Servo_ID],0,0]){
@@ -339,7 +344,7 @@ module Stager_ServoMountBoltPattern(IsAEnd=true, Servo_ID=DefaultServo){
 //Stager_ServoMountBoltPattern(IsAEnd=true, Servo_ID=ServoMS75_ID) Bolt4Hole();
 //Stager_ServoMountBoltPattern(IsAEnd=false, Servo_ID=ServoMS75_ID) Bolt4Hole();
 
-module Stager_ServoTop(Servo_ID=DefaultServo){
+module Stager_ServoTop(Servo_ID=DefaultServo, ThruHole=false){
 	
 	
 	//cube(Servo_Case[Servo_ID]);
@@ -368,6 +373,30 @@ module Stager_ServoTop(Servo_ID=DefaultServo){
 	if (Servo_ID==ServoMZ996_ID){
 		rotate([0,0,180]) Servo_LD20MG(BottomMount=true,TopAccess=false);
 	}
+	
+	if (Servo_ID==ServoHD0411MG_ID){
+		BoltSpacing=28;
+		WheelOffset_X=5;
+		Body_X=24.2;
+		Body_Y=12.6;
+		Ears_X=32.4;
+		GearTower_d=7;
+		GearTower_Offset=7;
+		BodyHoleOffset=ThruHole? 8:0;
+		
+		// Body
+		translate([WheelOffset_X,0,-16]) RoundRect(X=Ears_X, Y=Body_Y, Z=21+Overlap, R=0.25); // -18.5
+		// Bolts
+		translate([-BoltSpacing/2+WheelOffset_X,0,-1]) rotate([180,0,0]) Bolt2Hole(depth=9+BodyHoleOffset);
+		translate([BoltSpacing/2+WheelOffset_X,0,-1]) rotate([180,0,0]) Bolt2Hole(depth=9+BodyHoleOffset);
+		// Top
+		cylinder(d=Body_Y, h=16);
+		hull(){
+			cylinder(d=GearTower_d, h=16);
+			translate([GearTower_Offset,0,0]) cylinder(d=GearTower_d, h=16);
+		} // hull
+		translate([WheelOffset_X,0,-4+BodyHoleOffset]) RoundRect(X=Body_X, Y=Body_Y, Z=9.5, R=0.25);
+	}
 
 } // Stager_ServoTop
 
@@ -375,12 +404,12 @@ module Stager_ServoTop(Servo_ID=DefaultServo){
 
 module Stager_ServoMount(Servo_ID=DefaultServo){
 // copied from Stager3Lib.scad
-
-	Servo_Z=[-6,-7,-10];
-	Base_H=[5,8.5,10];
-	Base_X=[35,45,60];
-	Base_Y=[16,18,25];
-	BaseOffset_X=[5,6.7,10];
+// ServoMG90S_ID, ServoMS75_ID, ServoMZ996_ID, ServoHD0411MG_ID
+	Servo_Z=[-6,-7,-10,-9.5];
+	Base_H=[5,8.5,10,5];
+	Base_X=[35,45,60,35];
+	Base_Y=[16,18,25,16];
+	BaseOffset_X=[5,6.7,10,5];
 	
 		difference(){
 			union(){
@@ -395,7 +424,7 @@ module Stager_ServoMount(Servo_ID=DefaultServo){
 			} // union
 			
 			// Servo
-			translate([0,0,Servo_Z[Servo_ID]]) Stager_ServoTop(Servo_ID=Servo_ID);
+			translate([0,0,Servo_Z[Servo_ID]]) Stager_ServoTop(Servo_ID=Servo_ID, ThruHole=true);
 			
 			// Bolts
 			Stager_ServoMountBoltPattern(IsAEnd=true, Servo_ID=Servo_ID) Bolt4ClearHole();
@@ -404,20 +433,22 @@ module Stager_ServoMount(Servo_ID=DefaultServo){
 		} // difference
 	
 } // Stager_ServoMount
+// translate([0,30,0]) Stager_ServoMount(Servo_ID=ServoHD0411MG_ID);
 
 // Stager_ServoMount(Servo_ID=ServoMS75_ID);
 // Stager_ServoMount(Servo_ID=ServoMG90S_ID);
+// Stager_ServoMount(Servo_ID=3);
 
-module Stager_ServoPlate(Tube_OD=DefaultBody_OD, Skirt_ID=DefaultBody_ID, nLocks=Default_nLocks, OverCenter=IDXtra+0.8, Servo_ID=DefaultServo){
+module Stager_ServoPlate(Tube_OD=DefaultBody_OD, Skirt_ID=DefaultBody_ID, nLocks=Default_nLocks, OverCenter=IDXtra+0.8, Servo_ID=DefaultServo, ServoRotation_a=0){
 											
 	BC_r=BoltCircle_d(Tube_OD=Tube_OD)/2;
 	
 	nBolts=4;
 	Bolt_a=35;
-	Servo_X=[-BC_r+3,-BC_r+4.5,-Tube_OD/2+27];
-	Servo_Y=[0,0,0];
-	Servo_Z=[-6,-7,-10];
-	ServoWheel_r=[4,4.5,6];
+	Servo_X=[-BC_r+3,-BC_r+4.5,-Tube_OD/2+27,-BC_r+3];
+	Servo_Y=[0,0,0,0];
+	Servo_Z=[-6,-7,-10,-6];
+	ServoWheel_r=[4,4.5,6,4];
 	Servo_a=-90+180/nLocks*3-Calc_a(ServoWheel_r[Servo_ID]+3,-Servo_X[Servo_ID]);
 						
 	UnLock_a=Calc_a(11,BC_r);
@@ -458,11 +489,12 @@ module Stager_ServoPlate(Tube_OD=DefaultBody_OD, Skirt_ID=DefaultBody_ID, nLocks
 		
 		// Servo
 		rotate([0,0,Servo_a]) translate([Servo_X[Servo_ID],Servo_Y[Servo_ID],0]){
-			translate([0,0,Servo_Z[Servo_ID]]) Stager_ServoTop(Servo_ID=Servo_ID);
+			translate([0,0,Servo_Z[Servo_ID]]) rotate([0,0,ServoRotation_a]) Stager_ServoTop(Servo_ID=Servo_ID);
 				
 		// Bolts
-		Stager_ServoMountBoltPattern(IsAEnd=true, Servo_ID=Servo_ID) Bolt4Hole(depth=7);
-		Stager_ServoMountBoltPattern(IsAEnd=false, Servo_ID=Servo_ID) Bolt4Hole(depth=7);
+		rotate([0,0,ServoRotation_a]) Stager_ServoMountBoltPattern(IsAEnd=true, Servo_ID=Servo_ID) Bolt4Hole(depth=7);
+		rotate([0,0,ServoRotation_a]) Stager_ServoMountBoltPattern(IsAEnd=false, Servo_ID=Servo_ID) Bolt4Hole(depth=7);
+		
 		}
 		
 	
@@ -474,11 +506,11 @@ module Stager_ServoPlate(Tube_OD=DefaultBody_OD, Skirt_ID=DefaultBody_ID, nLocks
 		translate([0,Skirt_ID/2,-Overlap]) cylinder(d=5, h=ServoPlate_T+Overlap*2);
 	} // difference
 	
-	if ($preview) rotate([0,0,Servo_a]) translate([Servo_X[Servo_ID],Servo_Y[Servo_ID],0])
-			Stager_ServoMount();
+	//if ($preview) rotate([0,0,Servo_a]) translate([Servo_X[Servo_ID],Servo_Y[Servo_ID],0]) Stager_ServoMount();
 } // Stager_ServoPlate
 
-//Stager_ServoPlate();
+// Stager_ServoPlate();
+// Stager_ServoPlate(Tube_OD=ULineH75Body_OD, Skirt_ID=ULineH75Body_ID, nLocks=3, OverCenter=IDXtra, Servo_ID=ServoHD0411MG_ID, ServoRotation_a=70);
 
 module Stager_LockRing(Tube_OD=DefaultBody_OD, nLocks=Default_nLocks){
 	BC_r=Race_BC_d()/2;
@@ -1040,7 +1072,7 @@ module Stager_Mech(Tube_OD=DefaultBody_OD, nLocks=Default_nLocks, Skirt_ID=Defau
 			translate([0,Skirt_ID/2-Bolt4Inset,Plate_Z+5]) Bolt4Hole();
 		
 		// Arm / Trigger access hole
-		Stager_ArmDisarmAccess(Tube_OD=Tube_OD, Len=Tube_OD);
+		Stager_ArmDisarmAccess(Tube_OD=Tube_OD, Len=Tube_OD, nLocks=nLocks);
 
 		//
 		if ($preview) translate([0,0,-100]) cube([50,50,100]);
@@ -1089,7 +1121,6 @@ difference(){
 
 module Stager_ArmDisarmAccess(Tube_OD=DefaultBody_OD, Len=DefaultBody_OD, nLocks=Default_nLocks){
 	Post_Z=Bearing_Z-10;
-	
 	ArmingPost_a=180/nLocks*3;
 	
 	rotate([0,0,ArmingPost_a]) translate([0,MainBearing_OD/2+4,Post_Z])

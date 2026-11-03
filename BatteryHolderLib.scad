@@ -601,7 +601,7 @@ module RocketServo2BoltPattern(){
 // rotate([90,0,0]) RocketServo2BoltPattern();
 
 module RocketServo2Door(Tube_OD=ULineH75Body_OD, Door_X=Batt_Door_X, 
-						HasMagSwitch=false, HasBatt=false, BlankDoor=false, EndFlat_t=0.3){
+						HasMagSwitch=false, HasBatt=false, BlankDoor=false, EndFlat_t=0.4){
 	ShowBattery=true;
 	Door_Y=HasMagSwitch? Batt_Door_Y+CK_RotSw_d:Batt_Door_Y;
 	//Door_X=Batt_Door_X;
@@ -647,9 +647,13 @@ module RocketServo2Door(Tube_OD=ULineH75Body_OD, Door_X=Batt_Door_X,
 					
 					// Switch
 					if (HasMagSwitch)
-						rotate([0,0,Switch_a]) translate([-4, -Tube_OD/2+10.5, Switch_Y])
-							rotate([90,0,90])
-							FW_MagSw_Mount(HasMountingEars=false, Reversed=false);
+						difference(){
+							rotate([0,0,Switch_a]) translate([-4, -Tube_OD/2+10.5, Switch_Y])
+								rotate([180,0,0]) rotate([90,0,90])
+									FW_MagSw_Mount(HasMountingEars=false, Reversed=false);
+							
+							translate([4, -Tube_OD/2+10.5+10.5, Switch_Y-15]) cube([10,3,30]);
+						} // difference
 				} // union
 			} // intersection
 		} // union

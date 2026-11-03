@@ -309,6 +309,8 @@ module SE_SpringEnd(OD=BT75Coupler_OD, CouplerTube_ID=BT75Coupler_ID, SleeveLen=
 } // SE_SpringEnd
 
 //SE_SpringEnd();
+//SE_SpringEnd(OD=BT75Coupler_OD, CouplerTube_ID=BT75Coupler_ID, SleeveLen=0, nSprings=1, nRopeHoles=6, CenterHole_d=SE_Spring_CS11890_OD());
+
 
 module SE_SpringGuide(OD=BT54Coupler_OD){
 	// Sits on top of Aerotech 54mm motor w/ plugged threaded forward closure and eye bolt
@@ -434,6 +436,7 @@ module SE_BigSpringReceiver(OD=BT137Coupler_ID, Len=75, Spring_Z=10){
 } // SE_BigSpringReceiver
 
 // SE_BigSpringReceiver(OD=BT137Coupler_ID, Len=40, Spring_Z=20);
+// SE_BigSpringReceiver(OD=BT75Coupler_ID, Len=40, Spring_Z=20);
 
 module SE_EBaySpringStop(OD=BT54Body_ID, Al_Tube_Z=20){
 	Al_Tube_d=12.7;
@@ -491,16 +494,17 @@ module SE_SpringEndTypeA(Coupler_OD=BT75Coupler_OD, Coupler_ID=BT75Coupler_ID, n
 	} // difference
 } // SE_SpringEndTypeA
 
-//rotate([180,0,0]) SE_SpringEndTypeA();
+//rotate([180,0,0]) 
+//SE_SpringEndTypeA(Coupler_OD=BT75Coupler_OD, Coupler_ID=BT75Coupler_ID, nRopes=3, Spring_OD=SE_Spring_CS11890_OD());
 
  
 //SE_SpringEndTypeA(Coupler_OD=BT65Coupler_OD, Coupler_ID=BT65Coupler_ID, nRopes=3, Spring_OD=SE_Spring_CS4323_OD());
 
-module SE_SpringEndTypeA2(Coupler_OD=BT75Coupler_OD, Coupler_ID=BT75Coupler_ID, nRopes=3, Spring_OD=SE_Spring_CS11890_OD()){
+module SE_SpringEndTypeA2(Coupler_OD=BT75Coupler_OD, Coupler_ID=BT75Coupler_ID, Inner_ID=38, nRopes=3, IsBase=false, Spring_OD=SE_Spring_CS11890_OD(), Spring_ID=SE_Spring_CS11890_ID()){
 // Glues to a short section of coupler tube
 // Requires a short piece of coupler tube
 
-	Inner_ID=38;
+	
 	SpringEnd_d=min(Spring_OD+8,Coupler_OD);
 	Rope_Inset=3;
 	Rope_d=4;
@@ -509,22 +513,30 @@ module SE_SpringEndTypeA2(Coupler_OD=BT75Coupler_OD, Coupler_ID=BT75Coupler_ID, 
 		union(){
 			cylinder(d=SpringEnd_d, h=10+Overlap, $fn=$preview? 90:360);
 			
-			translate([0,0,10]) cylinder(d=Coupler_OD, h=2+Overlap, $fn=$preview? 90:360);
+			if (IsBase){
+				difference(){
+					translate([0,0,10]) cylinder(d=Coupler_OD, h=12, $fn=$preview? 90:360);
+					translate([0,0,12]) cylinder(d=Coupler_ID, h=10+Overlap, $fn=$preview? 90:360);
+				}
+			}else{
+				translate([0,0,10]) cylinder(d=Coupler_OD, h=2+Overlap, $fn=$preview? 90:360);
+			}
+			
 			translate([0,0,10]) cylinder(d=Coupler_ID, h=7+Overlap, $fn=$preview? 90:360);
 		} // union
 		
-		translate([0,0,-Overlap]) cylinder(d1= Spring_OD+4, d2=Spring_OD, h=10);
-		cylinder(d= Spring_OD, h=13);
-		cylinder(d= Inner_ID, h=20);
+		translate([0,0,-Overlap]) cylinder(d1= Spring_OD+4, d2=Spring_OD, h=10, $fn=$preview? 90:360);
+		cylinder(d= Spring_OD, h=13, $fn=$preview? 90:360);
+		cylinder(d= Inner_ID, h=20, $fn=$preview? 90:360);
 		
 		// Retention cord
 		if (nRopes>0) 
 			for (j=[0:nRopes-1]) rotate([0,0,360/nRopes*j]) 
-				translate([Inner_ID/2+Rope_d/2+Rope_Inset,0,-Overlap]) cylinder(d=Rope_d, h=30);
+				translate([Spring_ID/2-Rope_d/2,0,-Overlap]) cylinder(d=Rope_d, h=30);
 	} // difference
 } // SE_SpringEndTypeA2
 
-// SE_SpringEndTypeA2(Coupler_OD=BT75Coupler_OD, Coupler_ID=BT75Coupler_ID, nRopes=6, Spring_OD=SE_Spring_CS11890_OD());
+// SE_SpringEndTypeA2(Coupler_OD=BT75Coupler_OD, Coupler_ID=BT75Coupler_ID, Inner_ID=55, nRopes=6, IsBase=true, Spring_OD=SE_Spring_CS11890_OD(), Spring_ID=SE_Spring_CS11890_ID());
 // SE_SpringEndTypeA2(Coupler_OD=ULine157Coupler_OD, Coupler_ID=ULine157Coupler_ID, nRopes=6, Spring_OD=SE_Spring_CS11890_OD());
 
 module SE_SpringEndTypeB(Coupler_OD=BT75Coupler_OD, MotorCoupler_OD=BT54Coupler_OD,

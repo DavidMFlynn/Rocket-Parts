@@ -92,13 +92,7 @@ DualDeploy=false;
 // rotate([-90,0,0]) EB_AltDoor(Tube_OD=Body_OD*CF_Comp+Vinyl_d);
 // rotate([-90,0,0]) EB_BattDoor(Tube_OD=Body_OD*CF_Comp+Vinyl_d, HasSwitch=true, DoubleBatt=false);
 // rotate([-90,0,0]) EB_BattDoor(Tube_OD=Body_OD*CF_Comp+Vinyl_d, HasSwitch=false, DoubleBatt=false);
-// rotate([-90,0,0]) EB_RocketServo2Door(Tube_OD=Body_OD*CF_Comp+Vinyl_d, HasMagSwitch=true, HasBatt=true, BlankDoor=false);
-/*
-difference(){
-	rotate([-90,0,0]) EB_RocketServo2Door(Tube_OD=Body_OD*CF_Comp+Vinyl_d, HasMagSwitch=true, HasBatt=true, BlankDoor=true);
-	translate([0,0,8.8]) cube([100,200,40], center=true);
-} // difference
-/**/
+// rotate([-90,0,0]) EB_RocketServo2Door(Tube_OD=Body_OD*CF_Comp+Vinyl_d, HasMagSwitch=true, HasBatt=false, BlankDoor=false, EndFlat_t=0.4);
 //
 // *** Ball Lock ***
 //
@@ -154,24 +148,27 @@ difference(){
 //  ***** Booster Parts *****
 //
 //  *** Stager ***
-// rotate([180,0,0]) Stager_Sustainer_Cup(Tube_OD=Body_OD*CF_Comp+Vinyl_d, nLocks=nLocks, MotorTube_OD=DefaultMotorTube_OD, Motor_Len=10, nFins=5, StagerCollarLen=18);
+// rotate([180,0,0]) Stager_Sustainer_Cup(Tube_OD=Body_OD*CF_Comp+Vinyl_d, nLocks=nLocks, MotorTube_OD=DefaultMotorTube_OD, Motor_Len=10, nFins=5, StagerCollarLen=17.7);
 // rotate([-90,0,0]) Stager_LockRod(Adj=0.0);
+// rotate([-90,0,0]) Stager_LockRod(Adj=-0.5);
 // Stager_Saucer(Tube_OD=Body_OD*CF_Comp+Vinyl_d, nLocks=nLocks);
 // Stager_Mech(Tube_OD=Body_OD*CF_Comp+Vinyl_d, nLocks=nLocks, Skirt_ID=Body_ID, Skirt_Len=Stager_SkirtLen, nSkirtBolts=4, ShowLocked=true);
 // rotate([180,0,0]) Stager_OuterBearingCover(Tube_OD=Body_OD*CF_Comp+Vinyl_d, nLocks=nLocks); // Secures Outer Race of Main Bearing
 // Stager_LockRing(Tube_OD=Body_OD*CF_Comp+Vinyl_d, nLocks=nLocks); 
 // rotate([180,0,0]) Stager_Indexer(Tube_OD=Body_OD*CF_Comp+Vinyl_d, nLocks=nLocks);
-// Stager_ServoPlate(Tube_OD=Body_OD*CF_Comp+Vinyl_d, Skirt_ID=Body_ID, nLocks=nLocks, OverCenter=IDXtra, Servo_ID=DefaultServo);
-// rotate([180,0,0]) Stager_ServoMount(Servo_ID=DefaultServo);
-//
+// Stager_ServoPlate(Tube_OD=Body_OD*CF_Comp+Vinyl_d, Skirt_ID=Body_ID, nLocks=nLocks, OverCenter=IDXtra, Servo_ID=ServoHD0411MG_ID);
+// rotate([180,0,0]) Stager_ServoMount(Servo_ID=ServoHD0411MG_ID);
 //
 // rotate([180,0,0]) B_ElectronicsBay(IsDualDeploy=false, ShowDoors=false, TopOnly=true, BottomOnly=false);
 // B_ElectronicsBay(IsDualDeploy=false, ShowDoors=false, TopOnly=false, BottomOnly=true);
 //
 // rotate([180,0,0]) PD_Petals(OD=Coupler_OD, Len=B_Petal_Len, nPetals=nPetals, Wall_t=1.8, AntiClimber_h=4, HasLocks=false);
 //
-// rotate([180,0,0]) SE_SpringEndTypeA2(Coupler_OD=Coupler_OD, Coupler_ID=Coupler_ID, nRopes=6, Spring_OD=SE_Spring_CS11890_OD());
+// rotate([180,0,0]) SE_SpringEndTypeA2(Coupler_OD=Slider_OD, Coupler_ID=Coupler_ID, nRopes=6, Spring_OD=SE_Spring_CS11890_OD());
+// Tube(OD=Slider_OD, ID=Coupler_ID+IDXtra, Len=25, myfn=$preview? 36:360);
+// rotate([180,0,0]) SE_SpringEndTypeA2(Coupler_OD=Slider_OD, Coupler_ID=Coupler_ID, Inner_ID=55, nRopes=6, IsBase=true, Spring_OD=SE_Spring_CS11890_OD(), Spring_ID=SE_Spring_CS11890_ID());
 // SE_MtrTubeSpringEnd(Body_ID=Body_ID, MtrTubeOD=MotorTube_OD, Spring_OD=SE_Spring_CS11890_OD());
+// Tube(OD=Slider_OD, ID=Slider_OD-2.4, Len=12, myfn=$preview? 36:360); // Spacer
 //
 // B_Fincan(LowerHalfOnly=false, UpperHalfOnly=true);
 // rotate([180,0,0]) B_Fincan(LowerHalfOnly=true, UpperHalfOnly=false);
@@ -181,7 +178,8 @@ difference(){
 // ***********************************
 //  ***** Tools *****
 //
-// BodyDrillingJig(Tube_OD=Body_OD*CF_Comp+Vinyl_d, Tube_ID=Body_ID, nBolts=3, BoltInset=7.8);
+// BodyDrillingJig(Tube_OD=Body_OD*CF_Comp+Vinyl_d+0.5, Tube_ID=Body_ID, nBolts=3, BoltInset=7.8); // nosecone
+// BodyDrillingJig(Tube_OD=Body_OD*CF_Comp+Vinyl_d+0.5, Tube_ID=Body_ID, nBolts=5, BoltInset=5.3); // fincan
 //
 // ***********************************
 //  ***** Routines *****
@@ -408,7 +406,7 @@ MotorTubeHole_d=MotorTube_OD+IDXtra*3;
 RailGuide_h=Body_OD/2+2;
 
 // For display only, not used by parts
-MainBay_Len=12*25.4;
+MainBay_Len=290;
 BodyTubeLen=16*25.4; //18.11*25.4; // 19.25*25.4;
 MotorTubeLen=(BodyTubeLen-1.7*25.4);// 317; //16.5*25.4; //18*25.4;
 

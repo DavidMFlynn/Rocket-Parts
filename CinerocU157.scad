@@ -3,7 +3,7 @@
 // Filename: CinerocU157.scad
 // by David M. Flynn
 // Created: 7/11/2025
-// Revision: 0.9.0  7/11/2025
+// Revision: 0.9.1  10/22/2026
 // Units: mm
 // ***********************************
 //  ***** Notes *****
@@ -13,6 +13,7 @@
 //  Replaces paylode bay and nosecone on 6" Omega
 //
 //  ***** History *****
+// 0.9.1  10/22/2026  Added Cineroc_CameraClamp(), BodyDrillingJig()s, PD_Petals()
 // 0.9.0  7/11/2025   Split out of RocketOmegaU157
 //
 // ***********************************
@@ -22,6 +23,12 @@
 // ***********************************
 //  ***** for STL output *****
 // 
+// SE_SlidingBigSpringMiddle(OD=Coupler_OD*CF_Comp, SliderLen=40, Extension=0);
+// 
+nPetals=6;
+PetalWall_t=2.6; // minimum to get 4 layers when sliced
+// PD_Petals(OD=Coupler_OD*CF_Comp, Len=115, nPetals=nPetals, Wall_t=PetalWall_t, AntiClimber_h=5, HasLocks=false, Lock_Span_a=180);
+//
 //
 // ================================
 //  ***** Cineroc Only Parts *****
@@ -30,10 +37,19 @@
 //
 // BluntConeNoseCone(ID=CNC_Body_ID*CF_Comp, OD=CNC_Body_OD*CF_Comp, L=CNC_NC_Len, Base_L=CBC_Base_L, nRivets=NC_nRivets, Tip_R=CNC_NC_Tip_r, Wall_T=CNC_NC_Wall_t);
 // Cineroc_CameraMount();
+// rotate([180,0,0]) Cineroc_CameraClamp();
 // Cineroc_CameraTube();
 // CinerocCoupler();
 // CinerocTube(CNC_LowerTube_Len);
 // Cineroc_Base();
+//
+// ===============
+//  *** Tools ***
+// ===============
+//
+// BodyDrillingJig(Tube_OD=Body_OD*CF_Comp+Vinyl_t*2, Tube_ID=Body_ID*CF_Comp, nBolts=NC_nRivets, BoltInset=7.5);
+// BodyDrillingJig(Tube_OD=Body_OD*CF_Comp+Vinyl_t*2, Tube_ID=Body_ID*CF_Comp, nBolts=10, BoltInset=7.8); // fincan of test rocket
+//
 //
 // ***********************************
 //  ***** Routines *****
@@ -61,22 +77,6 @@ Overlap=0.05;
 IDXtra=0.2;
 $fn=$preview? 24:90;
 
-nLocks=5; // Stager locks
-Stager_Collar_Len=16;
-Stager_Skirt_Len=16;
-
-
-// for Stager 157
-Stager_LockRod_X=12;
-Stager_LockRod_Y=6;
-Stager_LockRod_Z=38;
-Stager_LockRod_R=1;
-LockBall_d=1/2 * 25.4; // 1/2" Delrin balls
-Default_nLocks=5;
-CupBoltsPerLock=3;
-DefaultBody_OD=ULine157Body_OD;
-DefaultBody_ID=ULine157Body_ID;
-
 Scale=ULine157Body_OD/41.58; // Body tube diameters
 echo(Scale=Scale);
 CF_Comp=1.0031; // PETG-CF comp value
@@ -87,30 +87,15 @@ Coupler_OD=ULine157Coupler_OD;
 Coupler_ID=ULine157Coupler_ID;
 CouplerThinWall_ID=ULine157ThinWallCoupler_ID;
 
-
 nLockBalls=6; // Ball Lock (STB) units
 nEBayBolts=6;
 
-MainPetal_Len=180;
-
 Engagement_Len=30;
-
-EBayBoltInset=7.5;
-EBayCR_t=5;
-
-
-PBay_Len=5*25.4*Scale;
-LowerTube_Len=670;
 
 ScaleBody_Len=(14.5+5)*25.4*Scale;
 echo(str("Scale Body Length = ",ScaleBody_Len));
-echo(str(" Including scale payload bay len = ",PBay_Len));
-
 
 NC_Base_L=15;
-NC_Len=170*Scale-NC_Base_L;
-NC_Tip_r=5*Scale;
-NC_Wall_t=2.2;
 NC_nRivets=5;
 
 RailGuide_h=Body_OD/2+2;
@@ -327,6 +312,55 @@ module ShowCamera(){
 } // ShowCamera
 
 //translate([0,0,302.3+29]) ShowCamera();
+
+module Cineroc_CameraClamp(){
+	Camera_a=0;
+	CameraPlate_Z=0;
+	CameraPlate_t=5;
+	C_Block_H=23;
+	C_Block_W=10;
+	ExtraCover=10;
+
+	
+	module CameraMountingHoles(){
+		translate([0, -CNC_Body_OD/2*CF_Comp, CameraPlate_Z+CameraPlate_t]) rotate([Camera_a,0,0]){
+				translate([-GPH11B_W/2-C_Block_W/2,30,C_Block_H]) Bolt8HeadHole(depth=20);
+				translate([GPH11B_W/2+C_Block_W/2,30,C_Block_H]) Bolt8HeadHole(depth=20);
+				translate([0,46+C_Block_W/2,C_Block_H]) Bolt8HeadHole(depth=20);
+			}
+	} // CameraMountingHoles
+
+		// Camera locating bolcks
+	difference(){
+		translate([0, -CNC_Body_OD/2*CF_Comp, CameraPlate_Z]) rotate([Camera_a,0,0]){
+		
+			#translate([-GPH11B_W/2-C_Block_W/2-1,30,0]) // -1 to clear the switch
+				RoundRect(X=C_Block_W, Y=20, Z=C_Block_H, R=2);
+			
+			translate([GPH11B_W/2+C_Block_W/2,30,0])
+				RoundRect(X=C_Block_W, Y=20, Z=C_Block_H, R=2);
+			
+			translate([0,46+C_Block_W/2,0])
+				RoundRect(X=20, Y=C_Block_W, Z=C_Block_H, R=2);
+			
+			translate([0,0,CameraPlate_Z+C_Block_H-Overlap])
+			hull(){
+				translate([-GPH11B_W/2-C_Block_W/2-1,30-ExtraCover/2,0]) 
+					RoundRect(X=C_Block_W, Y=20+ExtraCover, Z=CameraPlate_t, R=2);
+			
+				translate([GPH11B_W/2+C_Block_W/2,30-ExtraCover/2,0])
+					RoundRect(X=C_Block_W, Y=20+ExtraCover, Z=CameraPlate_t, R=2);
+			
+				translate([0,46+C_Block_W/2,0])
+					RoundRect(X=20, Y=C_Block_W, Z=CameraPlate_t, R=2);
+				
+			} // hull
+		}
+		translate([0,0,-12]) CameraMountingHoles();
+	} // difference
+} // Cineroc_CameraClamp
+
+// rotate([180,0,0]) Cineroc_CameraClamp();
 
 module Cineroc_Base(){
 

@@ -119,9 +119,9 @@ STB_Xtra_r=0.3; // Makes the lock tighter
 // R157_PetalHub(OD=Coupler_OD*CF_Comp, nPetals=nPetals, nBolts=6); // 2 Req.
 // R157_PetalHub(OD=Coupler_OD*CF_Comp, nPetals=nPetals, nBolts=6, nRopes=6); // for Sustainer Main
 //
-// PD_Petals2(OD=Coupler_OD*CF_Comp, Len=MainPetal_Len, nPetals=nPetals, Wall_t=PetalWall_t, AntiClimber_h=5, HasLocks=false, Lock_Span_a=180);
-// PD_Petals2(OD=Coupler_OD*CF_Comp, Len=DroguePetal_Len, nPetals=nPetals, Wall_t=PetalWall_t, AntiClimber_h=5, HasLocks=false, Lock_Span_a=180);
-// PD_Petals2(OD=Coupler_OD*CF_Comp, Len=BoosterPetalLen, nPetals=nPetals, Wall_t=PetalWall_t, AntiClimber_h=5, HasLocks=false, Lock_Span_a=180);
+// PD_Petals(OD=Coupler_OD*CF_Comp, Len=MainPetal_Len, nPetals=nPetals, Wall_t=PetalWall_t, AntiClimber_h=5, HasLocks=false, Lock_Span_a=180);
+// PD_Petals(OD=Coupler_OD*CF_Comp, Len=DroguePetal_Len, nPetals=nPetals, Wall_t=PetalWall_t, AntiClimber_h=5, HasLocks=false, Lock_Span_a=180);
+// PD_Petals(OD=Coupler_OD*CF_Comp, Len=BoosterPetalLen, nPetals=nPetals, Wall_t=PetalWall_t, AntiClimber_h=5, HasLocks=false, Lock_Span_a=180);
 //
 // rotate([-90,0,0]) PD_PetalSpringHolder2();
 // PD_HubSpringHolder();
@@ -139,6 +139,10 @@ STB_Xtra_r=0.3; // Makes the lock tighter
 //
 // rotate([90,0,0]) BoltOnRailGuide(Length = RailGuide_Len, BoltSpace=12.7, RoundEnds=true, ExtraBack=0);
 // rotate([-90,0,0]) RailGuideSpacer(OD=Body_OD, H=RailGuide_h, Length = RailGuide_Len, BoltSpace=12.7);
+//
+// Req. for Cineroc
+// rotate([-90,0,0]) RailGuideSpacer(OD=Body_OD, H=Body_OD/2+2, Length = RailGuide_Len, BoltSpace=12.7, FitsFinCan=true); 
+// rotate([-90,0,0]) RailGuideSpacer(OD=Body_OD, H=RailGuide_h+2, Length = RailGuide_Len, BoltSpace=12.7, FitsFinCan=false); 
 //
 // ================================
 //  ***** Booster Only Parts *****

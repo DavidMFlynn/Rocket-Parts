@@ -33,10 +33,10 @@ echo(RailGuideRev());
 // RailButton(OD=11, Flange_h=2, Slot_w=2.8);  // for 1010 Rail
 //
 // rotate([90,0,0]) BoltOnRailGuide(Length = 40, BoltSpace=12.7, RoundEnds=true, ExtraBack=0);
-// rotate([90,0,0]) BoltOnRailGuide1515(Length = 35, BoltSpace=12.7, RoundEnds=true, ExtraBack=0);
+// rotate([90,0,0]) BoltOnRailGuide1515(Length = 40, BoltSpace=12.7, RoundEnds=true, ExtraBack=0);
 // RialGuide(TubeOD = 98, Length = 40, Offset = 3);
 //
-// rotate([-90,0,0]) RailGuideSpacer(OD=PML98Body_OD, H=PML98Body_OD/2+2, Length = 30, BoltSpace=12.7);
+// rotate([-90,0,0]) RailGuideSpacer(OD=PML98Body_OD, H=PML98Body_OD/2+2, Length = 30, BoltSpace=12.7, FitsFinCan=false);
 //
 // TubeBoltedRailGuide(TubeOD=PML98Body_OD, Length = 30, Offset = 3);
 //
@@ -240,7 +240,7 @@ module RailGuideMountingPlate(Length = 40, BoltSpace=12.7){
 //RailGuideMountingPlate();
 
 
-module RailGuideSpacer(OD=PML98Body_OD, H=PML98Body_OD/2+2, Length = 30, BoltSpace=12.7){
+module RailGuideSpacer(OD=PML98Body_OD, H=PML98Body_OD/2+2, Length = 30, BoltSpace=12.7, FitsFinCan=false){
 	TubeLen=Length+4;
 	TubeWidth=RG_Back_w+2;
 	
@@ -248,10 +248,12 @@ module RailGuideSpacer(OD=PML98Body_OD, H=PML98Body_OD/2+2, Length = 30, BoltSpa
 			
 		hull(){
 			
+			if (!FitsFinCan){
 			translate([0,0,Length/2-TubeWidth/2+2]) 
 				rotate([-90,0,0]) cylinder(d=TubeWidth, h=OD/2);
 			translate([0,0,-Length/2+TubeWidth/2-2]) 
 				rotate([-90,0,0]) cylinder(d=TubeWidth, h=OD/2);
+			}
 			
 			translate([0,0,Length/2-RG_Back_w/2]) 
 				rotate([-90,0,0]) cylinder(d=RG_Back_w, h=H-IDXtra);
@@ -260,12 +262,16 @@ module RailGuideSpacer(OD=PML98Body_OD, H=PML98Body_OD/2+2, Length = 30, BoltSpa
 			
 		} // hull
 	
-		translate([0,0,-TubeLen/2-10]) cylinder(d=OD,h=TubeLen+20, $fn=$preview? 36:360);
+		if (!FitsFinCan){
+			translate([0,0,-TubeLen/2-10]) cylinder(d=OD,h=TubeLen+20, $fn=$preview? 36:360);
+		}else{
+			translate([-15,-2,-Length]) cube([30,OD/2+2,Length*2]);
+		}
 		translate([0,H,0]) RailGuideBoltPattern(BoltSpace=BoltSpace) Bolt6Hole(depth=H);
 	} // difference
 } // RailGuideSpacer
 
-//RailGuideSpacer(OD=BT75Body_OD, H=BT75Body_OD/2+2, Length = 30, BoltSpace=12.7);
+//RailGuideSpacer(OD=BT75Body_OD, H=BT75Body_OD/2+2, Length = 30, BoltSpace=12.7, FitsFinCan=true);
 
 module RailGuidePost(OD=PML98Body_OD, MtrTube_OD=PML54Body_OD, H=5.5*25.4/2, TubeLen=60,
 						Length = 30, BoltSpace=12.7, AddTaper=false, Wall_t=2.2){

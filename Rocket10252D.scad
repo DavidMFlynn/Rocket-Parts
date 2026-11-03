@@ -136,6 +136,7 @@
 //
 // EBayDoor(OD=Body_OD*CF_Comp+Vinyl_d);
 // EBayDoor2(OD=Body_OD*CF_Comp+Vinyl_d);
+// rotate([-90,0,0]) EB_RocketServo2Door(Tube_OD=Body_OD*CF_Comp+Vinyl_d, HasMagSwitch=true, HasBatt=false, BlankDoor=false, EndFlat_t=0.4);
 //
 // BoosterPetalHub();
 // rotate([180,0,0]) BoosterMotorTubeTopper();
@@ -182,6 +183,7 @@ use<SpringThingBooster.scad> echo(SpringThingBoosterRev());
 use<PetalDeploymentLib.scad> echo(PetalDeploymentLibRev());
 use<SpringEndsLib.scad>		echo(SpringEndsLibRev());
 use<CableReleaseBBMini.scad> echo(CableReleaseBBMiniRev());
+use<ElectronicsBayLib.scad> echo(ElectronicsBayLibRev());
 use<BatteryHolderLib.scad>	echo(BatteryHolderLibRev());
 use<DoorLib.scad>			echo(DoorLibRev());
 use<ThreadLib.scad>			echo(ThreadLibRev());
