@@ -83,7 +83,7 @@
 //
 // *** Single/Dual Deploy Electronics Bay ***
 //
-DualDeploy=false;
+DualDeploy=true;
 // rotate([180,0,0]) ElectronicsBay(IsDualDeploy=DualDeploy, ShowDoors=false, TopOnly=true, BottomOnly=false);
 // ElectronicsBay(IsDualDeploy=DualDeploy, ShowDoors=false, TopOnly=false, BottomOnly=true);
 // 
@@ -227,7 +227,6 @@ NC_Base_L=15;
 
 EBay_Len=162;
 S_LowerEBayLen=156;
-IsDualDeploy=true;
 
 nPetals=3;
 nLockBalls=5;

@@ -594,7 +594,7 @@ module RocketServo2BoltPattern(){
 		translate([RS2_LED2_X,RS2_LED_Y,0]) cylinder(d=2, h=20);
 		translate([RS2_LED3_X,RS2_LED_Y,0]) cylinder(d=2, h=20);
 		//T-Block
-		translate([1,1,0]) cube([22,6,8]);
+		translate([1,1,-Overlap]) cube([22,6,9]);
 	}
 } // RocketServo2BoltPattern
 
@@ -671,6 +671,101 @@ module RocketServo2Door(Tube_OD=ULineH75Body_OD, Door_X=Batt_Door_X,
 
 //rotate([-90,0,0]) RocketServo2Door(Tube_OD=ULineH75Body_OD, Door_X=Batt_Door_X, HasMagSwitch=true, HasBatt=false, BlankDoor=false);
 			
+
+module DoubleRocketServo2Door(Tube_OD=ULineH75Body_OD, Door_X=Batt_Door_X, 
+						HasMagSwitch=false, HasBatt=false, BlankDoor=false, EndFlat_t=0.4, ForceLongDoor=false){
+	ShowBattery=true;
+	Door_Y=(HasMagSwitch||ForceLongDoor)? Batt_Door_Y+CK_RotSw_d:Batt_Door_Y;
+	//Door_X=Batt_Door_X;
+	Door_t=Batt_DoorThickness-0.7;
+	DoorEdge_a=asin((Door_X/2)/(Tube_OD/2));
+	BoltBossInset=3;
+	Batt_Offset_Y=Door_Y/2-68;
+	RS_LED_Y=Door_Y/2-8;
+	
+	BattInset_Z=get_inset(Tube_OD);
+	Switch_Y=Door_Y/2-20;
+	Switch_a=(Door_X/(Tube_OD*PI))*135-5;
+	Switch2_a=-(Door_X/(Tube_OD*PI))*135+15;
+	RS2_Z=HasMagSwitch? -CK_RotSw_d/2:0;
+	
+	function get_inset(d) = lookup(d, [
+ 		[ 54, 3.6 ],
+		[ 75, 2.0 ],
+ 		[ 98, 2.2 ],
+ 		[ 137, 1.4 ]
+ 	]);
+	
+	difference(){
+		union(){
+			Door(Door_X=Door_X, Door_Y=Door_Y, Door_t=Door_t, Tube_OD=Tube_OD, HasSixBolts=false, EndFlat_t=EndFlat_t);
+			
+			if (!BlankDoor)
+			intersection(){
+				translate([0,0,-Door_Y/2])
+						cylinder(d=Tube_OD-1, h=Door_Y);
+				
+				union(){
+					translate([0,-Tube_OD/2+Door_t+RS2_PCB_H+BattInset_Z,RS2_Z]) 
+						rotate([90,0,0]) RocketServo2BoltBosses();
+				
+					//Battery holder
+					/*
+					 translate([0, -Tube_OD/2+Door_t+Batt_Y/2+BattInset_Z, Door_Y/2-Batt_h-BattConn_h-10]) 
+						if (DoubleBatt){
+							translate([0,(Batt_Y*2-Batt_X),0]) rotate([0,0,90]) 
+								DoubleBatteryPocket(Extra=5, ShowBattery=ShowBattery);
+						}else{
+							SingleBatteryPocket(Extra=5, ShowBattery=ShowBattery);
+						}
+						/**/
+					
+					// Switch
+					if (HasMagSwitch){
+					
+						difference(){
+							rotate([0,0,Switch_a]) translate([-4, -Tube_OD/2+10.5, Switch_Y])
+								rotate([180,0,0]) rotate([90,0,90])
+									FW_MagSw_Mount(HasMountingEars=false, Reversed=false);
+							
+							translate([-20, -Tube_OD/2+10.5+9.25, Switch_Y-15]) cube([40,3,30]);
+						} // difference
+						
+						difference(){
+							rotate([0,0,Switch2_a]) translate([0, -Tube_OD/2+10.5, Switch_Y])
+								rotate([180,0,0]) rotate([-90,0,90])
+									FW_MagSw_Mount(HasMountingEars=false, Reversed=false);
+							
+							translate([-20, -Tube_OD/2+10.5+9.25, Switch_Y-15]) cube([40,3,30]);
+						} // difference
+					} 
+				} // union
+			} // intersection
+		} // union
+		
+		translate([0,-Tube_OD/2+Door_t+RS2_PCB_H+BattInset_Z+1,RS2_Z]) 
+			rotate([90,0,0]) RocketServo2BoltPattern();
+		
+		// Rocket servo LEDs
+			translate([+3, -Tube_OD/2+5, RS_LED_Y])
+				rotate([90,0,0]) cylinder(d=3,h=10);
+			translate([-3, -Tube_OD/2+5, RS_LED_Y])
+				rotate([90,0,0]) cylinder(d=3,h=10);
+
+		// LED view
+		if (HasMagSwitch){
+			rotate([0,0,Switch_a]) translate([1.5, -Tube_OD/2+5, Switch_Y])
+				rotate([90,0,0]) cylinder(d=3,h=10);
+			rotate([0,0,Switch2_a-12]) translate([1.5, -Tube_OD/2+5, Switch_Y])
+				rotate([90,0,0]) cylinder(d=3,h=10);
+				
+		}
+	} // difference
+
+} // DoubleRocketServo2Door
+
+//rotate([-90,0,0]) DoubleRocketServo2Door(Tube_OD=ULineH75Body_OD, Door_X=Batt_Door_X, HasMagSwitch=false, HasBatt=false, BlankDoor=false);
+			
 module Batt_Door(Tube_OD=PML98Body_OD, Door_X=Batt_Door_X, InnerTube_OD=PML38Body_OD, HasSwitch=false, TallDoor=false, DoubleBatt=false, BlankDoor=false){
 
 	ShowBattery=true;
@@ -728,8 +823,8 @@ module Batt_Door(Tube_OD=PML98Body_OD, Door_X=Batt_Door_X, InnerTube_OD=PML38Bod
 		
 		// cut-out, added 6/12/26
 		translate([0, -Tube_OD/2+Door_t+Batt_Y+BattInset_Z+5, Door_Y/2-Batt_h-5]) hull(){
-			rotate([90,0,0]) cylinder(d=15, h=10);
-			translate([0,0,Batt_h-25]) rotate([90,0,0]) cylinder(d=15, h=10);
+			rotate([90,0,0]) cylinder(d=15, h=20, center=true);
+			translate([0,0,Batt_h-25]) rotate([90,0,0]) cylinder(d=15, h=20, center=true);
 		} // hull
 			
 		// Switch
@@ -744,7 +839,7 @@ module Batt_Door(Tube_OD=PML98Body_OD, Door_X=Batt_Door_X, InnerTube_OD=PML38Bod
 
 } // Batt_Door
 
-//rotate([90,0,0]) Batt_Door(Tube_OD=BT75Body_OD, InnerTube_OD=0, HasSwitch=true, DoubleBatt=true);
+//rotate([90,0,0]) Batt_Door(Tube_OD=BT75Body_OD, InnerTube_OD=0, HasSwitch=false, DoubleBatt=true);
 //Batt_Door(Tube_OD=BT137Body_OD, InnerTube_OD=0, HasSwitch=true);
 //Batt_Door(Tube_OD=BT54Body_OD, Door_X=40, InnerTube_OD=0, HasSwitch=true); // not good
 
@@ -752,7 +847,7 @@ module Batt_Door(Tube_OD=PML98Body_OD, Door_X=Batt_Door_X, InnerTube_OD=PML38Bod
 //  ***** 2 Cell LiPo Battery Holder *****
 
 	// Battery size
-	LiPo2S_Batt_X=20;
+	LiPo2S_Batt_X=20.5;
 	LiPo2S_Batt_Y=12.2;
 	LiPo2S_Batt_Z=40; // was 43
 
@@ -760,7 +855,7 @@ module Batt_Door(Tube_OD=PML98Body_OD, Door_X=Batt_Door_X, InnerTube_OD=PML38Bod
 		cube([LiPo2S_Batt_X+Xtra_X, LiPo2S_Batt_Y+Xtra_Y, LiPo2S_Batt_Z+Xtra_Z], center=true);
 	} // LiPo2S_BattHole
 	
-	module LiPo2S_BattPocket(){
+	module LiPo2S_BattPocket(HasLighteningHoles=false){
 		Wall_t=1.2;
 		
 		difference(){
@@ -774,26 +869,28 @@ module Batt_Door(Tube_OD=PML98Body_OD, Door_X=Batt_Door_X, InnerTube_OD=PML38Bod
 			// push-up
 			translate([0,0,-LiPo2S_Batt_Z/2-Wall_t-Overlap]) cylinder(d=5,h=5);
 			
+			if (HasLighteningHoles){
 			// Lighter		
-			hull(){
-				rotate([90,0,0]) cylinder(d=14, h=LiPo2S_Batt_Y+Wall_t*2+Overlap, center=true);
-				translate([0,0,LiPo2S_Batt_Z/3]) rotate([90,0,0]) cylinder(d=3, h=LiPo2S_Batt_Y+Wall_t*2+Overlap, center=true);
-				translate([0,0,-LiPo2S_Batt_Z/3]) rotate([90,0,0]) cylinder(d=3, h=LiPo2S_Batt_Y+Wall_t*2+Overlap, center=true);
-			} // hull
-			
-			hull(){
-				rotate([0,90,0]) cylinder(d=10, h=LiPo2S_Batt_X+Wall_t*2+Overlap, center=true);
-				translate([0,0,LiPo2S_Batt_Z/3]) rotate([0,90,0]) cylinder(d=3, h=LiPo2S_Batt_X+Wall_t*2+Overlap, center=true);
-				translate([0,0,-LiPo2S_Batt_Z/3]) rotate([0,90,0]) cylinder(d=3, h=LiPo2S_Batt_X+Wall_t*2+Overlap, center=true);
-			} // hull
+				hull(){
+					rotate([90,0,0]) cylinder(d=14, h=LiPo2S_Batt_Y+Wall_t*2+Overlap, center=true);
+					translate([0,0,LiPo2S_Batt_Z/3]) rotate([90,0,0]) cylinder(d=3, h=LiPo2S_Batt_Y+Wall_t*2+Overlap, center=true);
+					translate([0,0,-LiPo2S_Batt_Z/3]) rotate([90,0,0]) cylinder(d=3, h=LiPo2S_Batt_Y+Wall_t*2+Overlap, center=true);
+				} // hull
+				
+				hull(){
+					rotate([0,90,0]) cylinder(d=10, h=LiPo2S_Batt_X+Wall_t*2+Overlap, center=true);
+					translate([0,0,LiPo2S_Batt_Z/3]) rotate([0,90,0]) cylinder(d=3, h=LiPo2S_Batt_X+Wall_t*2+Overlap, center=true);
+					translate([0,0,-LiPo2S_Batt_Z/3]) rotate([0,90,0]) cylinder(d=3, h=LiPo2S_Batt_X+Wall_t*2+Overlap, center=true);
+				} // hull
+			}
 			
 		} // difference
 	} // LiPo2S_BattPocket
 	
-module Batt_DoorMagSW(Tube_OD=PML98Body_OD, Door_X=Batt_Door_X, HasRS_PCB=false, HasSwitch=false, BlankDoor=false){
+module Batt_DoorMagSW(Tube_OD=PML98Body_OD, Door_X=Batt_Door_X, HasRS_PCB=false, HasSwitch=false, BlankDoor=false, TwoBatteries=false, EndFlat_t=0.5, HasLighteningHoles=false, ForceLongDoor=false){
 
 	ShowBattery=true;
-	Door_Y=HasSwitch? Batt_Door_Y+CK_RotSw_d:Batt_Door_Y;
+	Door_Y=(HasSwitch||ForceLongDoor)? Batt_Door_Y+CK_RotSw_d:Batt_Door_Y;
 	//Door_X=Batt_Door_X;
 	Door_t=Batt_DoorThickness-0.7;
 	DoorEdge_a=asin((Door_X/2)/(Tube_OD/2));
@@ -802,12 +899,13 @@ module Batt_DoorMagSW(Tube_OD=PML98Body_OD, Door_X=Batt_Door_X, HasRS_PCB=false,
 	
 	BattInset_Z=get_inset(Tube_OD);
 	Batt_h=LiPo2S_Batt_Z;
-	BattConn_h=12;
+	BattConn_h=20;
 	Batt_X=LiPo2S_Batt_X;
 	Batt_Y=LiPo2S_Batt_Y;
-	Switch_Z=-5;
-	Switch_X=-LiPo2S_Batt_X/2-1;
-	Switch_Y=18;
+	
+	Switch_Z=-22.5;
+	Switch_X=-LiPo2S_Batt_X/2;
+	Switch_Y=18.75;
 	LED_Z=-Door_Y/2+10;
 	RS_PCB_X=11;
 	RS_PCB_Y=17;
@@ -825,7 +923,7 @@ module Batt_DoorMagSW(Tube_OD=PML98Body_OD, Door_X=Batt_Door_X, HasRS_PCB=false,
 
 	difference(){
 		union(){
-			Door(Door_X=Door_X, Door_Y=Door_Y, Door_t=Door_t, Tube_OD=Tube_OD, HasSixBolts=false);
+			Door(Door_X=Door_X, Door_Y=Door_Y, Door_t=Door_t, Tube_OD=Tube_OD, HasSixBolts=false, EndFlat_t=EndFlat_t);
 			
 			if (!BlankDoor)
 			intersection(){
@@ -835,8 +933,17 @@ module Batt_DoorMagSW(Tube_OD=PML98Body_OD, Door_X=Batt_Door_X, HasRS_PCB=false,
 					
 				union(){
 					//Battery holder
+					if (TwoBatteries){
+						translate([-Batt_Y/2-0.75, -Tube_OD/2+Door_t+Batt_X/2+BattInset_Z, Door_Y/2-Batt_h/2-BattConn_h]) 
+							rotate([0,0,90]) LiPo2S_BattPocket(HasLighteningHoles=HasLighteningHoles);
+						translate([Batt_Y/2+0.75, -Tube_OD/2+Door_t+Batt_X/2+BattInset_Z, Door_Y/2-Batt_h/2-BattConn_h]) 
+							rotate([0,0,90]) LiPo2S_BattPocket(HasLighteningHoles=HasLighteningHoles);
+							
+						translate([-2, -Tube_OD/2+Door_t-2, Door_Y/2-Batt_h-BattConn_h-1.25]) cube([4,4,Batt_h+2]);
+					}else{
 					 translate([0, -Tube_OD/2+Door_t+Batt_Y/2+BattInset_Z, Door_Y/2-Batt_h/2-BattConn_h]) 
-						rotate([0,0,180]) LiPo2S_BattPocket();
+						rotate([0,0,180]) LiPo2S_BattPocket(HasLighteningHoles=HasLighteningHoles);
+					}
 						
 					if (HasRS_PCB)
 						translate([RS_PCB_X,-Tube_OD/2+Door_t+RS_PCB_Y,0]){
@@ -850,11 +957,17 @@ module Batt_DoorMagSW(Tube_OD=PML98Body_OD, Door_X=Batt_Door_X, HasRS_PCB=false,
 						}
 					
 					// Switch
-					if (HasSwitch)
+					if (HasSwitch){
+						if (TwoBatteries)
+							translate([-Switch_X, -Tube_OD/2+Switch_Y, Switch_Z]){
+								rotate([-90,0,-90]) FW_MagSw_Mount(HasMountingEars=false, Reversed=false);
+								translate([0,-18,-10.5]) cube([4.0,10,21]);
+							}
+						
 						translate([Switch_X, -Tube_OD/2+Switch_Y, Switch_Z]){
 							rotate([90,0,-90]) FW_MagSw_Mount(HasMountingEars=false, Reversed=false);
 							translate([-4,-18,-10.5]) cube([4.0,10,21]);
-						}
+						}}
 				} // union
 			} // intersection
 			
@@ -869,15 +982,36 @@ module Batt_DoorMagSW(Tube_OD=PML98Body_OD, Door_X=Batt_Door_X, HasRS_PCB=false,
 		
 			translate([Switch_X-2, -Tube_OD/2+Switch_Y, Switch_Z])
 				rotate([90,0,-90]) FW_MagSw_BoltPattern(Reversed=false) Bolt4Hole(depth=4);
+				
+			// Mag Sw LEDs
+			if (TwoBatteries){
+				#translate([17, -Tube_OD/2+4, Switch_Z]) 
+					rotate([90,0,0]) cylinder(d=3, h=10, center=true);
+				translate([-17, -Tube_OD/2+4, Switch_Z]) 
+					rotate([90,0,0]) cylinder(d=3, h=10, center=true);
+			}else{
+				translate([17, -Tube_OD/2+4, Switch_Z]) 
+					rotate([90,0,0]) cylinder(d=3, h=10, center=true);
+			}
+			
+			// Rocket servo LEDs
+			if (TwoBatteries){
+				translate([5, -Tube_OD/2, LED_Z]) 
+					rotate([90,0,0]) cylinder(d=3, h=10, center=true);
+				translate([-5, -Tube_OD/2, LED_Z]) 
+					rotate([90,0,0]) cylinder(d=3, h=10, center=true);
+			}else{
 			// LED
 			translate([0, -Tube_OD/2, LED_Z]) 
 				rotate([90,0,0]) cylinder(d=3, h=10, center=true);
+			}
 		}
 	} // difference
 
 } // Batt_DoorMagSW
 
-// Batt_DoorMagSW(HasRS_PCB=true, HasSwitch=true);
+// Batt_DoorMagSW(Tube_OD=ULineH75Body_OD, Door_X=Batt_Door_X, HasRS_PCB=false, HasSwitch=false, TwoBatteries=true);
+// Batt_DoorMagSW(Tube_OD=ULineH75Body_OD, Door_X=Batt_Door_X, HasRS_PCB=false, HasSwitch=true, TwoBatteries=true);
 
 module Batt_Door6xAAA(Tube_OD=BT137Body_OD, InnerTube_OD=BT54Body_OD, HasSwitch=true){
 	Door_Y=HasSwitch? Batt_Door_Y+CK_RotSw_d:Batt_Door_Y;

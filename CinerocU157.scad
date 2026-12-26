@@ -27,7 +27,8 @@
 // 
 nPetals=6;
 PetalWall_t=2.6; // minimum to get 4 layers when sliced
-// PD_Petals(OD=Coupler_OD*CF_Comp, Len=115, nPetals=nPetals, Wall_t=PetalWall_t, AntiClimber_h=5, HasLocks=false, Lock_Span_a=180);
+Petal_Len=115; // test fit OK 12/11/2026
+// PD_Petals(OD=Coupler_OD*CF_Comp, Len=Petal_Len, nPetals=nPetals, Wall_t=PetalWall_t, AntiClimber_h=5, HasLocks=false, Lock_Span_a=180);
 //
 //
 // ================================
@@ -36,6 +37,7 @@ PetalWall_t=2.6; // minimum to get 4 layers when sliced
 //  Replaces main parachute bay and nosecone
 //
 // BluntConeNoseCone(ID=CNC_Body_ID*CF_Comp, OD=CNC_Body_OD*CF_Comp, L=CNC_NC_Len, Base_L=CBC_Base_L, nRivets=NC_nRivets, Tip_R=CNC_NC_Tip_r, Wall_T=CNC_NC_Wall_t);
+//  echo(CNC_Body_ID*CF_Comp);
 // Cineroc_CameraMount();
 // rotate([180,0,0]) Cineroc_CameraClamp();
 // Cineroc_CameraTube();

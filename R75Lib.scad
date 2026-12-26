@@ -297,24 +297,33 @@ module R75_MotorTubeTopperTR(OD=ULineH75Body_ID, ID=ULine38Body_OD, MT_ID=ULine3
 
 // R75_MotorTubeTopperTR();
 
-module R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID, nBolts=3, HasLargeInnerBearing=false, HasAlTube=true){
+module R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID, nBolts=3, HasLargeInnerBearing=false, HasAlTube=true, HasSecondServo=false){
 	Tube_d=12.7;
-	Tube_Z=19.5;
-	Tube_a=-70;
+	Tube_Z=25; // was 19.5;
+	TubeOffset_X=2.5; //was 10;
+	Tube_a=-42; // was -70;
 	TubeSlot_w=35;
-	TubeOffset_X=10;
 	Wall_t=3;
 	Skirt_Len=HasAlTube? Tube_d+Wall_t+0.2:15;
 	
 	BoltInset=7.5;
 	Skirt_H=8;
-	Bolt_a=200; 
+	
+	Bolt_a=GetBolt_a(nBolts); // was 200;
+	
+	function GetBolt_a(nBolts=nBolts) = lookup(nBolts, [
+			[3, -15],
+			[4, 0],
+			[5, 50],
+			[6, -15]
+		]);
 	
 	difference(){
 		union(){
 			STB_BallRetainerTop(Body_ID=Body_ID, Outer_OD=Body_OD, Engagement_d=Body_ID, nLockBalls=nLockBalls,
 				HasIntegratedCouplerTube=true, IntegratedCouplerSkirtLen=Skirt_Len, 
-				nBolts=nBolts, Bolt_a=Bolt_a, IntegratedCouplerLenXtra=-10, HasSecondServo=false, UsesBigServo=false, 
+				nBolts=nBolts, Bolt_a=Bolt_a, IntegratedCouplerLenXtra=Tube_Z-19.5-10, 
+				HasSecondServo=HasSecondServo, UsesBigServo=false, 
 				Engagement_Len=Engagement_Len, HasLargeInnerBearing=HasLargeInnerBearing, Xtra_r=0.2);
 			
 			//translate([0,0,Tube_Z]) 
@@ -339,11 +348,18 @@ module R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID, nBolts=3, HasLargeI
 					// Trim outside
 					Tube(OD=Body_OD+20, ID=Body_ID-1, Len=50, myfn=$preview? 90:360);
 					
-					// Bolt  holes
+					// STB Bolt holes
+					translate([0,0,Engagement_Len/2]) 
+						STB_BR_BoltPattern(Body_ID=Body_ID, Body_OD=Body_ID, nLockBalls=nLockBalls) 
+							Bolt4HeadHole(depth=8, lHead=40);
+					
+					/*
+					// ebay Bolt holes
 					if (nBolts>0)
-						translate([0,0,Engagement_Len/2+3+BoltInset])
+						translate([0,0,Engagement_Len/2+3+BoltInset]) // <<< wrong
 							for (j=[0:nBolts-1]) rotate([0,0,360/nBolts*j+Bolt_a]) 
-								translate([0,Body_ID/2+5,0]) rotate([-90,0,0]) #Bolt4Hole();
+								translate([0,Body_ID/2+5,0]) rotate([-90,0,0]) Bolt4Hole();
+					/**/
 				} // difference
 		} // union
 	
@@ -362,7 +378,7 @@ module R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID, nBolts=3, HasLargeI
 } // R75_BallRetainerTop
 
 //  R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID);
-// R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID, nBolts=6, HasLargeInnerBearing=true);
+// R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID, nBolts=4, HasLargeInnerBearing=true, HasAlTube=true, HasSecondServo=true);
 
 module R75_BallRetainerTopTest(Body_OD=Body_OD, Body_ID=Body_ID, HasLargeInnerBearing=false){
   // test of thick walled e-bay

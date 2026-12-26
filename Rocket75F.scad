@@ -36,28 +36,36 @@
 //
 // *** Single/Dual Deploy Electronics Bay ***
 //
-DualDeploy=false;
+DualDeploy=true;
+nEBayBolts=5;
 // rotate([180,0,0]) ElectronicsBay(IsDualDeploy=DualDeploy, ShowDoors=false, TopOnly=true, BottomOnly=false);
 // ElectronicsBay(IsDualDeploy=DualDeploy, ShowDoors=false, TopOnly=false, BottomOnly=true);
+// rotate([180,0,0]) ElectronicsBay(IsDualDeploy=false, ShowDoors=false, TopOnly=true, BottomOnly=false);
+// ElectronicsBay(IsDualDeploy=false, ShowDoors=false, TopOnly=false, BottomOnly=true);
 // 
 // *** Doors ***
 //
 // rotate([-90,0,0]) EB_AltDoor(Tube_OD=Body_OD*CF_Comp+Vinyl_d);
 // rotate([-90,0,0]) EB_BattDoor(Tube_OD=Body_OD*CF_Comp+Vinyl_d, HasSwitch=true, DoubleBatt=false);
 // rotate([-90,0,0]) EB_BattDoor(Tube_OD=Body_OD*CF_Comp+Vinyl_d, HasSwitch=false, DoubleBatt=false);
-// rotate([-90,0,0]) EB_RocketServo2Door(Tube_OD=Body_OD*CF_Comp+Vinyl_d, HasMagSwitch=true, HasBatt=false, BlankDoor=false, EndFlat_t=0.4);
+// rotate([-90,0,0]) EB_BattDoor(Tube_OD=Body_OD*CF_Comp+Vinyl_d, HasSwitch=false, DoubleBatt=true);
+// rotate([-90,0,0]) EB_RocketServo2Door(Tube_OD=Body_OD*CF_Comp+Vinyl_d, HasMagSwitch=false, HasBatt=false, BlankDoor=false, EndFlat_t=0.4);
+// rotate([-90,0,0]) EB_DoubleRocketServo2Door(Tube_OD=Body_OD*CF_Comp+Vinyl_d, HasMagSwitch=false, HasBatt=false, BlankDoor=false, EndFlat_t=0.5, ForceLongDoor=true);
+// rotate([-90,0,0]) EB_DoubleRocketServo2Door(Tube_OD=Body_OD*CF_Comp+Vinyl_d, HasMagSwitch=false, HasBatt=false, BlankDoor=false, EndFlat_t=0.5, ForceLongDoor=false);
+// rotate([-90,0,0]) EB_Batt_DoorMagSW(Tube_OD=Body_OD*CF_Comp+Vinyl_d, HasMagSwitch=false, BlankDoor=false, TwoBatteries=true, EndFlat_t=0.5, ForceLongDoor=true);
+// rotate([-90,0,0]) EB_Batt_DoorMagSW(Tube_OD=Body_OD*CF_Comp+Vinyl_d, HasMagSwitch=true, BlankDoor=false, TwoBatteries=true, EndFlat_t=0.5, ForceLongDoor=false);
 //
 // *** Ball Lock ***
 //
 // STB_LockDisk(Body_ID=Body_ID, nLockBalls=nLockBalls, HasLargeInnerBearing=true, Xtra_r=0.2); // Print 2
-// rotate([180,0,0]) R75_BallRetainerTop(Body_OD=Body_OD*CF_Comp+Vinyl_d, Body_ID=Body_ID, nBolts=6, HasLargeInnerBearing=true); // Print 2
+// rotate([180,0,0]) R75_BallRetainerTop(Body_OD=Body_OD*CF_Comp+Vinyl_d, Body_ID=Body_ID, nBolts=nEBayBolts, HasLargeInnerBearing=true, HasSecondServo=true);
 // R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=false, HasLargeInnerBearing=true); // Forward
 // R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=true, HasLargeInnerBearing=true); // Aft
 // rotate([180,0,0]) STB_TubeEnd(Body_ID=Body_ID, nLockBalls=nLockBalls, Body_OD=Body_OD*CF_Comp, Engagement_Len=R75_STB_Engagement()); // Print 2
 //
 // *** petal deployer ***
 //
-// PD_NC_PetalHub(OD=Slider_OD, nPetals=nPetals, HasReplaceableSpringHolder=false, nRopes=3, ShockCord_a=-1, HasThreadedCore=false, ST_DSpring_ID=SE_Spring_CS4323_ID(), ST_DSpring_OD=SE_Spring_CS4323_OD(), CouplerTube_ID=0, CouplerTubeLen=0); // for dual deploy only
+// PD_NC_PetalHub(OD=Slider_OD, nPetals=nPetals, HasReplaceableSpringHolder=false, nRopes=3, ShockCord_a=-1, HasThreadedCore=false, ST_DSpring_ID=SE_Spring_CS4323_ID(), ST_DSpring_OD=SE_Spring_CS4323_OD(), CouplerTube_ID=0, CouplerTubeLen=0, CenterHole_d=21); // for dual deploy only
 // R75_PetalHub(OD=Slider_OD, nPetals=nPetals, nBolts=nPetals*2, Skirt_h=0, HasCenterHole=true); // for bottom of ebay
 // rotate([-90,0,0]) PD_PetalSpringHolder();  // Print 6
 // PD_Petals(OD=Slider_OD, Len=ForwardPetal_Len, nPetals=nPetals, Wall_t=1.8, AntiClimber_h=4, HasLocks=false);
@@ -65,12 +73,14 @@ DualDeploy=false;
 // PD_Petals(OD=Slider_OD, Len=B2_Petal_Len, nPetals=nPetals, Wall_t=1.8, AntiClimber_h=4, HasLocks=false);
 // PD_Petals(OD=Slider_OD, Len=B1_Petal_Len, nPetals=nPetals, Wall_t=1.8, AntiClimber_h=4, HasLocks=false);
 //
-// SE_SpringEndTop(OD=Coupler_OD, Tube_ID=Coupler_OD-4.4, nRopeHoles=3, CutOutCenter=true);
-// SE_SlidingSpringMiddle(OD=Coupler_OD, nRopes=3);
+// rotate([180,0,0]) SE_SpringEndTop(OD=Slider_OD, Tube_ID=Coupler_OD-4.4, nRopeHoles=6, CutOutCenter=true, Len=28);
+// SE_SlidingSpringMiddle(OD=Slider_OD, nRopes=3);
 //
 // SE_SpringEndBottom(OD=Coupler_OD, Tube_ID=Coupler_OD-3.6, Len=15, nRopeHoles=3, CutOutCenter=true);
 // SE_SpringSpacer(OD=Coupler_OD, Tube_ID=Coupler_OD-2.4, Len=85); // only needed if body tube is longer than minimum, can also use coupler tube
 // 
+// Tube(OD=Slider_OD, ID=Slider_OD-2.7, Len=100, myfn=$preview? 36:360);
+//
 // rotate([180,0,0]) R75_UpperRailGuideMount(Body_ID=Body_ID, MotorTube_OD=S_MotorTube_OD, Len=25, HasSpokes=true, Extended=0, HasTube=false, HasStopAtTop=true);
 //
 // rotate([180,0,0]) S_LowerElectronicsBay(IsDualDeploy=false, ShowDoors=false, TopOnly=true, BottomOnly=false);
@@ -89,10 +99,15 @@ DualDeploy=false;
 //  ***** Booster Parts *****
 //
 //  *** Stager ***
-// rotate([180,0,0]) Stager_Sustainer_Cup(Tube_OD=Body_OD*CF_Comp+Vinyl_d, nLocks=nLocks, MotorTube_OD=B1_MotorTube_OD, Motor_Len=10, nFins=5, StagerCollarLen=17.7);
+// rotate([180,0,0]) Stager_Sustainer_Cup(Tube_OD=Body_OD*CF_Comp+Vinyl_d, nLocks=nLocks, MotorTube_OD=S_MotorTube_OD, Motor_Len=10, nFins=5, StagerCollarLen=17.7);
 // rotate([180,0,0]) Stager_Sustainer_Cup(Tube_OD=Body_OD*CF_Comp+Vinyl_d, nLocks=nLocks, MotorTube_OD=B2_MotorTube_OD, Motor_Len=10, nFins=5, StagerCollarLen=17.7);
+// 
+// Stager_Sustainer_Tailcone(Tube_OD=Body_OD*CF_Comp+Vinyl_d, nLocks=nLocks, MotorTube_OD=S_MotorTube_OD, Motor_Len=10, TailConeLen=15);
+// Stager_Sustainer_Tailcone(Tube_OD=Body_OD*CF_Comp+Vinyl_d, nLocks=nLocks, MotorTube_OD=S_MotorTube_OD, Motor_Len=35, TailConeLen=40); // Requires 25mm spacer
+//
 // rotate([-90,0,0]) Stager_LockRod(Adj=0.0);
 // rotate([-90,0,0]) Stager_LockRod(Adj=-0.5);
+// rotate([-90,0,0]) Stager_LockRod(Adj=-1.0);
 // Stager_Saucer(Tube_OD=Body_OD*CF_Comp+Vinyl_d, nLocks=nLocks);
 // Stager_Mech(Tube_OD=Body_OD*CF_Comp+Vinyl_d, nLocks=nLocks, Skirt_ID=Body_ID, Skirt_Len=Stager_SkirtLen, nSkirtBolts=6, ShowLocked=true);
 // rotate([180,0,0]) Stager_OuterBearingCover(Tube_OD=Body_OD*CF_Comp+Vinyl_d, nLocks=nLocks); // Secures Outer Race of Main Bearing
@@ -156,6 +171,7 @@ DualDeploy=false;
 //
 // ***********************************
 include<TubesLib.scad>
+use<BatteryHolderLib.scad>
 use<RailGuide.scad>
 use<Fins.scad>
 use<NoseCone.scad>
@@ -184,6 +200,7 @@ NC_WallCF_t=1.4;
 NC_Base_L=15;
 
 EBay_Len=162;
+S_EBay_Len=158;
 S_LowerEBayLen=156;
 IsDualDeploy=true;
 
@@ -191,7 +208,7 @@ nPetals=3;
 nLockBalls=5;
 RailGuideLen=35;
 
-ForwardPetal_Len=180; // Main 'chute and lots of shock cord
+ForwardPetal_Len=200; // Main 'chute and lots of shock cord
 AftPetal_Len=150; // Drogue
 B2_Petal_Len=180;
 B1_Petal_Len=180;
@@ -306,21 +323,24 @@ B1_MotorTubeHole_d=B1_MotorTube_OD+IDXtra*3;
 RailGuide_h=Body_OD/2+2;
 
 // For display only, not used by parts
-SustainerStretch=300;
-S_MainBay_Len=290;
+SustainerStretch=284
+;
+S_MainBay_Len=300;
 S_BodyTubeLen=340+SustainerStretch;
 S_MotorTubeLen=S_FinCan_Len+98+SustainerStretch;
 
-B2_BodyLen=340;
+B2_BodyLen=430;
 B2_MotorTubeLen=350; // min. B2_FinCan_Len+68;
 
-B1_BodyLen=440;
+B1_BodyLen=480;
 B1_MotorTubeLen=473; // fits 54/1706 case, min. B1_FinCan_Len+100;
 
 echo(S_MainBay_Len=S_MainBay_Len);
 echo(S_BodyTubeLen=S_BodyTubeLen);
 echo(S_MotorTubeLen=S_MotorTubeLen);
+echo(B2_BodyLen=B2_BodyLen);
 echo(B2_MotorTubeLen=B2_MotorTubeLen);
+echo(B1_BodyLen=B1_BodyLen);
 echo(B1_MotorTubeLen=B1_MotorTubeLen);
 
 module ShowRocket(IsDualDeploy=true, ShowInternals=false, ShowDoors=false){
@@ -607,11 +627,12 @@ module ShowBooster1(ShowInternals=false, ShowDoors=false){
 // ShowBooster1(ShowInternals=true);
 // ShowBooster1(ShowInternals=false);
 			
+
 module ElectronicsBay(IsDualDeploy=true, ShowDoors=false, TopOnly=false, BottomOnly=false){
 	DoorAngles=IsDualDeploy? [[0],[],[120,240]]:[[0],[120],[240]];
 	
-	EB_Electronics_BayUniversal(Tube_OD=Body_OD*CF_Comp+Vinyl_d, Tube_ID=Body_ID, DoorAngles=DoorAngles, Len=EBay_Len, 
-									nBolts=3, BoltInset=7.5, ShowDoors=ShowDoors,
+	EB_Electronics_BayUniversal(Tube_OD=Body_OD*CF_Comp+Vinyl_d, Tube_ID=Body_ID, DoorAngles=DoorAngles, Len=S_EBay_Len, 
+									nBolts=nEBayBolts, BoltInset=7.5, ShowDoors=ShowDoors,
 									HasFwdIntegratedCoupler=false, HasFwdShockMount=false,
 									HasAftIntegratedCoupler=false, HasAftShockMount=false,
 									HasRailGuide=false, RailGuideLen=35,

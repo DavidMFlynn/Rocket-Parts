@@ -3,15 +3,16 @@
 // Filename: SpringEndsLib.scad
 // by David M. Flynn
 // Created: 11/24/2023 
-// Revision: 1.0.16  8/21/2025
+// Revision: 1.0.17  11/17/2026
 // Units: mm
 // ***********************************
 //  ***** Notes *****
 // This is a collection of spring ends used for non-pyro deployment.
 //
 //  ***** History *****
-function SpringEndsLibRev()="SpringEndsLib Rev. 1.0.16";
+function SpringEndsLibRev()="SpringEndsLib Rev. 1.0.17";
 echo(SpringEndsLibRev());
+// 1.0.17 11/17/2026  Added SE_MidSpringSlider();
 // 1.0.16  8/21/2025  Added SE_R38SpingTop, SE_R38SpringBottom, SE_R38SlidingSmallSpringMiddle
 // 1.0.15  11/1/2024  Added SE_SpringEndTypeA2()
 // 1.0.14  9/18/2024  Refinement of SE_SpringEndTypeA() for 65mm rockets
@@ -52,6 +53,9 @@ echo(SpringEndsLibRev());
 // SE_SpringEndTypeA2(Coupler_OD=BT75Coupler_OD, Coupler_ID=BT75Coupler_ID, nRopes=6, Spring_OD=SE_Spring_CS11890_OD());
 //      Ropes are inside spring
 //		Requires a short piece of coupler tube.
+//
+// SE_MidSpringSlider(OD=ULineH75Body_ID-0.6, Coupler_ID=BT75Coupler_ID, BigSpring_OD=SE_Spring_CS11890_OD(), BigSpring_ID=SE_Spring_CS11890_ID(), SmallSpring_OD=SE_Spring_CS4323_OD(), SmallSping_ID=SE_Spring_CS4323_ID(), nRopes=6); 
+// A slider that goes between an 11890 and a 4323
 //
 // SE_SpringEndTypeB(Coupler_OD=BT75Coupler_OD, MotorCoupler_OD=BT54Coupler_OD, nRopes=3, UseSmallSpring=true);
 // SE_SpringEndTypeC(Coupler_OD=BT137Coupler_OD, Coupler_ID=BT137Coupler_ID, Len=25, nRopes=6, UseSmallSpring=false, HasVentHoles=false);
@@ -539,6 +543,50 @@ module SE_SpringEndTypeA2(Coupler_OD=BT75Coupler_OD, Coupler_ID=BT75Coupler_ID, 
 // SE_SpringEndTypeA2(Coupler_OD=BT75Coupler_OD, Coupler_ID=BT75Coupler_ID, Inner_ID=55, nRopes=6, IsBase=true, Spring_OD=SE_Spring_CS11890_OD(), Spring_ID=SE_Spring_CS11890_ID());
 // SE_SpringEndTypeA2(Coupler_OD=ULine157Coupler_OD, Coupler_ID=ULine157Coupler_ID, nRopes=6, Spring_OD=SE_Spring_CS11890_OD());
 
+//SE_SpringEndTypeA2(Coupler_OD=ULineH75Body_ID-0.6, Coupler_ID=BT75Coupler_ID, Inner_ID=55, nRopes=6, IsBase=true, Spring_OD=SE_Spring_CS11890_OD(), Spring_ID=SE_Spring_CS11890_ID());
+
+				
+module SE_MidSpringSlider(OD=ULineH75Body_ID-0.6, Coupler_ID=BT75Coupler_ID, 
+				BigSpring_OD=SE_Spring_CS11890_OD(), BigSpring_ID=SE_Spring_CS11890_ID(),
+				SmallSpring_OD=SE_Spring_CS4323_OD(), SmallSping_ID=SE_Spring_CS4323_ID(), nRopes=6){
+				
+	// A slider that goes between an 11890 and a 4323
+	
+	Rope_d=5;
+	Skirt_Len=20;
+	OAL=Skirt_Len+3;
+	SmallSpring_Z=OAL-10;
+	
+	difference(){
+		cylinder(d=OD, h=OAL);
+		
+		translate([0,0,-Overlap]) cylinder(d=SmallSping_ID, h=OAL+Overlap*2);
+		
+		translate([0,0,-Overlap])
+		difference(){
+			union(){
+				cylinder(d=BigSpring_OD, h=Skirt_Len);
+				cylinder(d1=BigSpring_OD+2, d2=BigSpring_OD, h=Skirt_Len-5);
+			} // union
+			
+			translate([0,0,-Overlap]) cylinder(d=SmallSpring_OD+6, h=Skirt_Len+Overlap*2);
+		} // difference
+		
+		translate([0,0,SmallSpring_Z]) cylinder(d=SmallSpring_OD, h=20);
+		translate([0,0,SmallSpring_Z+4]) cylinder(d1=SmallSpring_OD,d2=SmallSpring_OD+1, h=6+Overlap);
+		translate([0,0,-Overlap]) cylinder(d=SmallSpring_OD+10, h=SmallSpring_Z-4);
+		
+		// Retention cord
+		if (nRopes>0) 
+			for (j=[0:nRopes-1]) rotate([0,0,360/nRopes*j]) 
+				translate([BigSpring_ID/2-Rope_d/2,0,-Overlap]) cylinder(d=Rope_d, h=30);
+	} // difference
+	
+} // SE_MidSpringSlider
+
+// rotate([180,0,0]) SE_MidSpringSlider();
+
+
 module SE_SpringEndTypeB(Coupler_OD=BT75Coupler_OD, MotorCoupler_OD=BT54Coupler_OD,
 				nRopes=3, UseSmallSpring=true){
 				
@@ -769,11 +817,10 @@ module SE_SpringSpacer(OD=BT75Coupler_OD, Tube_ID=BT75Coupler_ID, Len=70){
 //SE_SpringSpacer();
 
 
-module SE_SpringEndTop(OD=BT75Coupler_OD, Tube_ID=BT75Coupler_OD-2.4, nRopeHoles=3, CutOutCenter=false){
+module SE_SpringEndTop(OD=BT75Coupler_OD, Tube_ID=BT75Coupler_OD-2.4, nRopeHoles=3, CutOutCenter=false, Len=30){
 	Spring_OD=Spring_CS4323_OD;
 	Spring_ID=Spring_CS4323_ID;
 	Piston_h=15;
-	Len=30;
 	Plate_t=3;
 	
 	Rope_d=4;

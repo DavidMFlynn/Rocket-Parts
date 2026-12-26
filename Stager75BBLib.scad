@@ -56,7 +56,9 @@ echo(Stager75BBLib_Rev());
 //  ***** for STL output *****
 //
 //  *** Sustainer "Cup" bolts to bottom of sustainer, incudes AT RMS 54mm motor retention. ***
-// Stager_Sustainer_Cup(Tube_OD=DefaultBody_OD, nLocks=Default_nLocks, MotorTube_OD=DefaultMotorTube_OD, Motor_Len=10, nFins=5, StagerCollarLen=DefaultCollarLen);
+// Stager_Sustainer_Cup(Tube_OD=DefaultBody_OD, nLocks=Default_nLocks, MotorTube_OD=DefaultMotorTube_OD, Motor_Len=10, StagerCollarLen=DefaultCollarLen);
+//
+// Stager_Sustainer_Tailcone(Tube_OD=DefaultBody_OD, nLocks=Default_nLocks, MotorTube_OD=DefaultMotorTube_OD, Motor_Len=10, nFins=5, TailConeLen=40);
 //
 // rotate([180,0,0]) Stager_Cup(Tube_OD=DefaultBody_OD, nLocks=Default_nLocks, BoltsOn=true, Collar_h=DefaultCollarLen);
 // rotate([-90,0,0]) Stager_LockRod(Adj=0.5); // Looser
@@ -782,6 +784,37 @@ module Stager_Sustainer_Cup(Tube_OD=DefaultBody_OD, nLocks=Default_nLocks,
 
 // Stager_Sustainer_Cup();
 // Stager_Sustainer_Cup(Tube_OD=ULineH75Body_OD, nLocks=3, MotorTube_OD=BT54Body_OD, Motor_Len=10, nFins=5, StagerCollarLen=17);
+
+module Stager_Sustainer_Tailcone(Tube_OD=DefaultBody_OD, nLocks=Default_nLocks,
+					MotorTube_OD=DefaultMotorTube_OD, Motor_Len=10, TailConeLen=40){
+		
+	difference(){	
+			
+			hull(){
+				rotate_extrude($fn=$preview? 90:360) translate([Tube_OD/2-5,0,0]) circle(d=10);
+				
+				translate([0,0,-TailConeLen])
+					cylinder(d=MotorTube_OD, h=TailConeLen, $fn=$preview? 90:360);
+			} // hull
+		
+		cylinder(d=Tube_OD+2, h=6);
+		
+		translate([0,0,-Motor_Len-Overlap]) cylinder(d=MotorTube_OD+1, h=Motor_Len+Overlap*2, $fn=$preview? 90:360);
+			
+		translate([0,0,-TailConeLen-Overlap])
+			cylinder(d=MotorTube_OD-4, h=TailConeLen+Overlap*2, $fn=$preview? 90:360);
+		
+		
+		translate([0,0,-8]) Stager_CupBoltHoles(Tube_OD=Tube_OD, nLocks=nLocks)
+			Bolt4HeadHole(depth=8,lHead=TailConeLen);
+		
+		if ($preview)
+		translate([0,0,-TailConeLen-Overlap]) cube([100,100,100]);
+	} // difference
+	
+} // Stager_Sustainer_Tailcone
+
+// Stager_Sustainer_Tailcone(Tube_OD=81, nLocks=3, MotorTube_OD=54, Motor_Len=10, nFins=5, TailConeLen=20);
 
 module Stager_SaucerBoltPattern(Tube_OD=DefaultBody_OD, nLocks=Default_nLocks){
 	Inset_Y=StagerLockInset_Y(Tube_OD=Tube_OD);

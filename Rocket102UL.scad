@@ -74,6 +74,8 @@
 // rotate([-90,0,0]) EB_AltDoor(Tube_OD=Body_OD);
 // rotate([-90,0,0]) EB_BattDoor(Tube_OD=Body_OD, HasSwitch=true, DoubleBatt=false);
 // rotate([-90,0,0]) EB_BattDoor(Tube_OD=Body_OD, HasSwitch=false, DoubleBatt=false);
+// rotate([-90,0,0]) EB_DoubleRocketServo2Door(Tube_OD=Body_OD*PETG_Comp, HasMagSwitch=false, HasBatt=false, BlankDoor=false, EndFlat_t=0.5, ForceLongDoor=true);
+// rotate([-90,0,0]) EB_Batt_DoorMagSW(Tube_OD=Body_OD*PETG_Comp, HasMagSwitch=true, BlankDoor=false, TwoBatteries=true, EndFlat_t=0.5);
 //
 // *** Ball Lock ***
 //
@@ -137,7 +139,7 @@
 include<TubesLib.scad>
 use<R102ULLib.scad>
 use<FinCan2Lib.scad> echo(FinCan2LibRev());
-use<AT-RMS-Lib.scad>
+use<AT_RMS_Lib.scad>
 use<RailGuide.scad>
 use<Fins.scad>
 use<NoseCone.scad>
@@ -319,7 +321,7 @@ module ElectronicsBay(TopOnly=false, BottomOnly=false, ShowDoors=false){
 	TubeStop_Z=STB_h+CR_t+1;
 	Doors=[[0],[90],[180,270]];
 
-	EB_Electronics_BayUniversal(Tube_OD=Body_OD, Tube_ID=Body_ID, DoorAngles=Doors, Len=Len, 
+	EB_Electronics_BayUniversal(Tube_OD=Body_OD*PETG_Comp, Tube_ID=Body_ID, DoorAngles=Doors, Len=Len, 
 									nBolts=nEBayBolts, BoltInset=EBayBoltInset, ShowDoors=ShowDoors,
 									HasFwdIntegratedCoupler=false, HasFwdShockMount=false,
 									HasAftIntegratedCoupler=false, HasAftShockMount=false,

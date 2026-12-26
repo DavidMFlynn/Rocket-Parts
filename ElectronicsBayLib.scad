@@ -64,6 +64,8 @@ EB_Electronics_BayUniversal(Tube_OD=BT137Body_OD, Tube_ID=BT137Body_ID, DoorAngl
 // rotate([-90,0,0]) EB_BattDoor(Tube_OD=BT98Body_OD, HasSwitch=false, TallDoor=false, DoubleBatt=false, BlankDoor=false);
 // rotate([-90,0,0]) EB_BattDoor(Tube_OD=BT98Body_OD, HasSwitch=true, TallDoor=false, DoubleBatt=false, BlankDoor=false);
 // rotate([-90,0,0]) EB_RocketServo2Door(Tube_OD=BT98Body_OD, HasMagSwitch=false, HasBatt=false, BlankDoor=false, EndFlat_t=0.3);
+// rotate([-90,0,0]) EB_DoubleRocketServo2Door(Tube_OD=BT98Body_OD, HasMagSwitch=false, HasBatt=false, BlankDoor=false, EndFlat_t=0.3, ForceLongDoor=false);
+// rotate([-90,0,0]) EB_Batt_DoorMagSW(Tube_OD=BT98Body_OD, HasMagSwitch=false, BlankDoor=false, TwoBatteries=true, EndFlat_t=0.5);
 //
 // ***********************************
 //  ***** Routines *****
@@ -120,6 +122,26 @@ module EB_RocketServo2Door(Tube_OD=BT98Body_OD, HasMagSwitch=false, HasBatt=fals
 } // EB_RocketServo2Door
 
 // EB_RocketServo2Door(Tube_OD=BT98Body_OD, HasMagSwitch=false, HasBatt=false, BlankDoor=false, EndFlat_t=0.3);
+
+module EB_DoubleRocketServo2Door(Tube_OD=BT98Body_OD, HasMagSwitch=false, HasBatt=false, 
+									BlankDoor=false, EndFlat_t=0.3, ForceLongDoor=false){
+									
+	DoubleRocketServo2Door(Tube_OD=Tube_OD, Door_X=EB_BattDoor_X(Tube_OD=Tube_OD), 
+						HasMagSwitch=HasMagSwitch, HasBatt=HasBatt, BlankDoor=BlankDoor, 
+						EndFlat_t=EndFlat_t, ForceLongDoor=ForceLongDoor);
+						
+} // EB_DoubleRocketServo2Door
+
+// EB_DoubleRocketServo2Door(Tube_OD=BT98Body_OD, HasMagSwitch=false, HasBatt=false, BlankDoor=false, EndFlat_t=0.3);
+
+module EB_Batt_DoorMagSW(Tube_OD=BT98Body_OD, HasMagSwitch=false, BlankDoor=false, TwoBatteries=true, EndFlat_t=0.5, ForceLongDoor=false){
+	
+	Batt_DoorMagSW(Tube_OD=Tube_OD, Door_X=EB_BattDoor_X(Tube_OD=Tube_OD), HasRS_PCB=false, HasSwitch=HasMagSwitch, 
+		BlankDoor=BlankDoor, TwoBatteries=TwoBatteries, EndFlat_t=EndFlat_t, ForceLongDoor=ForceLongDoor);
+		
+} // EB_Batt_DoorMagSW
+
+// EB_Batt_DoorMagSW();
 
 module EB_BattDoorMagRS(Tube_OD=BT98Body_OD, HasRS_PCB=false, HasSwitch=false, BlankDoor=false){
 	Batt_DoorMagSW(Tube_OD=Tube_OD, Door_X=EB_BattDoor_X(Tube_OD=Tube_OD), HasRS_PCB=HasRS_PCB, HasSwitch=HasSwitch, BlankDoor=BlankDoor);

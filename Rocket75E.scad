@@ -61,6 +61,8 @@ difference(){
 //
 // SE_SlidingSpringMiddle(OD=Slider_OD, nRopes=3);
 //
+// LowerTubeAdaptor();
+//
 // *** Fin Can ***
 //
 // rotate([180,0,0]) Rocket75E_Fincan(LowerHalfOnly=false, UpperHalfOnly=false);
@@ -84,10 +86,10 @@ difference(){
 // ***********************************
 //  ***** for Viewing *****
 //
-// ShowRocket(IsDualDeploy=DualDeploy, ShowInternals=false, ShowDoors=true);
-// translate([300,0,0]) ShowRocket(IsDualDeploy=DualDeploy, ShowInternals=true, ShowDoors=false);
+// ShowRocket(ShowInternals=false, ShowDoors=true);
+// translate([300,0,0]) ShowRocket(ShowInternals=true, ShowDoors=false);
 //
-// translate([0,0,800]) ShowRocket(IsDualDeploy=true, ShowInternals=false, ShowDoors=true);
+// translate([0,0,800]) ShowRocket(ShowInternals=false, ShowDoors=true);
 //
 // ***********************************
 include<TubesLib.scad>
@@ -251,6 +253,30 @@ module ShowRocket(ShowInternals=false, ShowDoors=false){
 // ShowRocket(ShowInternals=false, ShowDoors=true);
 // ShowRocket(ShowInternals=true);
 			
+module LowerTubeAdaptor(){
+	Wall_t=2.2;
+	EBay_Engagement_Len=15;
+	
+	StopRing_Len=4;
+	Len=EBay_Engagement_Len+StopRing_Len+20;
+	
+	nBolts=5;
+	
+	difference(){
+		union(){
+			// Stop ring
+			translate([0,0,EBay_Engagement_Len])
+				Tube(OD=Body_OD*CF_Comp+Vinyl_d, ID=Body_ID-Wall_t*2, Len=StopRing_Len, myfn=$preview? 90:360);
+			Tube(OD=Body_ID, ID=Body_ID-Wall_t*2, Len=Len, myfn=$preview? 90:360);
+		} // union
+		
+		for (j=[0:nBolts-1]) rotate([0,0,360/nBolts*j]) translate([0,Body_ID/2-Wall_t,EBay_Engagement_Len/2])
+			rotate([90,0,]) Bolt4Hole();
+	} // difference
+} // LowerTubeAdaptor
+
+// LowerTubeAdaptor();
+
 module Rocket75E_STB_TubeEnd(){
 	T_Len=20;
 	

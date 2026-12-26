@@ -615,6 +615,7 @@ module STB_BallRetainerTop(Body_ID=BT75Body_ID, Outer_OD=0, Engagement_d=BT75Bod
 	
 	module ServoPosition(SecondServo=false){
 		SecondServo_a=SecondServo? 360/nLockBalls*2:0;
+		ServoOffset_a=-10;
 		
 		if (BallPerimeter_d<=PML54Body_OD){
 			translate([-10,4,Servo_Z]) rotate([180,0,-90])  children();
@@ -623,7 +624,7 @@ module STB_BallRetainerTop(Body_ID=BT75Body_ID, Outer_OD=0, Engagement_d=BT75Bod
 			//echo(Servo_r=Servo_r);
 		    //echo(nLockBalls=nLockBalls);
 			rotate([0,0,Servo_a+SecondServo_a])
-				translate([0,Servo_r,Servo_Z]) rotate([0,0,-135]) rotate([180,0,0]) children();
+				translate([0,Servo_r,Servo_Z]) rotate([0,0,-135+ServoOffset_a]) rotate([180,0,0]) children();
 		}
 		//#translate([-10,4,4]) cylinder(d=10, h=3);
 	} // ServoPosition
@@ -735,7 +736,7 @@ module STB_BallRetainerTop(Body_ID=BT75Body_ID, Outer_OD=0, Engagement_d=BT75Bod
 		// Bolt holes
 		translate([0,0,Top_H]) 
 			STB_BR_BoltPattern(Body_ID=Body_ID, Body_OD=Engagement_d, nLockBalls=nLockBalls) 
-				Bolt4HeadHole(depth=8, lHead=20);
+				Bolt4HeadHole(depth=8, lHead=40);
 		
 		// Shock Cord
 		if (!HasLargeInnerBearing)
@@ -808,12 +809,12 @@ module STB_BallRetainerTop(Body_ID=BT75Body_ID, Outer_OD=0, Engagement_d=BT75Bod
 
 } // STB_BallRetainerTop
 
-/*
-STB_BallRetainerTop(Body_ID=BT75Body_ID, Outer_OD=BT75Body_OD, Engagement_d=BT75Body_ID, nLockBalls=nLockBalls,
+//*
+STB_BallRetainerTop(Body_ID=BT75Body_ID, Outer_OD=BT75Body_OD, Engagement_d=BT75Body_ID, nLockBalls=5,
 			HasIntegratedCouplerTube=true, IntegratedCouplerSkirtLen=13, nBolts=0, Bolt_a=0,
 			IntegratedCouplerLenXtra=-11,
 				
-			HasSecondServo=false,
+			HasSecondServo=true,
 			UsesBigServo=false,
 			Engagement_Len=20, HasLargeInnerBearing=true, Xtra_r=0.2);
 /**/

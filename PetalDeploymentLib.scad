@@ -946,7 +946,7 @@ module PD_SmallPetalHub(OD=ULine38Body_ID,
 
 module PD_NC_PetalHub(OD=BT75Coupler_OD, nPetals=3, HasReplaceableSpringHolder=false, nRopes=3, ShockCord_a=-1, HasThreadedCore=false,
 				ST_DSpring_ID=SE_Spring_CS4323_ID(), ST_DSpring_OD=SE_Spring_CS4323_OD(), CouplerTube_ID=0, CouplerTubeLen=0,
-				CenterHole_d=OD>80? SpringHole_ID : 21){
+				CenterHole_d=0){
 				
 	BodyTube_L=(CouplerTube_ID>0)? 10:20;
 	SpringHole_ID=ST_DSpring_ID-IDXtra*2-4.4;
@@ -995,10 +995,11 @@ module PD_NC_PetalHub(OD=BT75Coupler_OD, nPetals=3, HasReplaceableSpringHolder=f
 		
 		// Center Hole
 		if (OD>60){
-		translate([0,0,-BodyTube_L-Overlap]) 
-			cylinder(d=SpringHole_ID, h=BodyTube_L+Overlap*2, $fn=$preview? 90:360);
-		translate([0,0,-Overlap]) 
-			cylinder(d=CenterHole_d, h=10, $fn=$preview? 90:360);
+			translate([0,0,-BodyTube_L-Overlap]) 
+				cylinder(d=SpringHole_ID, h=BodyTube_L+Overlap*2, $fn=$preview? 90:360);
+			
+			if (CenterHole_d>0) translate([0,0,-Overlap]) 
+					cylinder(d=CenterHole_d, h=10, $fn=$preview? 90:360);
 			}
 			
 		if (CouplerTube_ID>0){

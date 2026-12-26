@@ -76,6 +76,7 @@
 // Chuck(OD=LOC65Body_ID);
 // Chuck(OD=BT75Body_ID);
 // Chuck(OD=BT98Coupler_ID, Threaded=true, HasBackStop=true);
+// Chuck(OD=169.6, Threaded=true, HasBackStop=true);
 // SmallTubeChuck(OD=ULine38Body_ID);
 // Chuck2(OD=215.9*CF_Comp, nLocks=0); // for Stubby
 //

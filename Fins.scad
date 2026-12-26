@@ -513,12 +513,12 @@ module TrapFin3Shape(Post_h=5, Root_L=150, Tip_L=100, Root_W=10, Tip_W=4.0, Span
 			} // hull
 	
 		// Fin Tip
-		if (HasBluntTip)
-		translate([0,TipOffset,Post_h+Span-Tip_Chamfer_Z-TipInset]) linear_extrude(height=Overlap)
-		hull(){
-			translate([0,Tip_L/2-Tip_Chamfer,0]) Fin_BluntOgiveShape(L=Tip_Chamfer, W=Tip_W, Tip_R=Edge_r);
-			translate([0,-Tip_L/2+Tip_Chamfer,0]) rotate([0,0,180]) Fin_BluntOgiveShape(L=Tip_Chamfer, W=Tip_W, Tip_R=Edge_r);
-		} // hull
+		if (HasBluntTip || Tip_W>3)
+			translate([0,TipOffset,Post_h+Span-Tip_Chamfer_Z-TipInset]) linear_extrude(height=Overlap)
+				hull(){
+					translate([0,Tip_L/2-Tip_Chamfer,0]) Fin_BluntOgiveShape(L=Tip_Chamfer, W=Tip_W, Tip_R=Edge_r);
+					translate([0,-Tip_L/2+Tip_Chamfer,0]) rotate([0,0,180]) Fin_BluntOgiveShape(L=Tip_Chamfer, W=Tip_W, Tip_R=Edge_r);
+				} // hull
 		
 		
 		translate([0, -Tip_L/2+Edge_r+TipOffset, Post_h+Span-Edge_r-TipInset]) sphere(r=Edge_r);
@@ -552,7 +552,7 @@ module TrapFin3Shape(Post_h=5, Root_L=150, Tip_L=100, Root_W=10, Tip_W=4.0, Span
 		
 } // TrapFin3Shape
 
-// TrapFin3Shape(Post_h=15, Root_L=180, Tip_L=80, Root_W=12, Tip_W=2.0, Span=100, Chamfer_L=34, TipOffset=100, TipInset=0, TipPost_h=0, HasBluntTip=false, TipBase=30);
+// TrapFin3Shape(Post_h=15, Root_L=180, Tip_L=80, Root_W=12, Tip_W=6.0, Span=100, Chamfer_L=34, TipOffset=100, TipInset=0, TipPost_h=0, HasBluntTip=false, TipBase=30);
 // TrapFin3Shape(Post_h=12, Root_L=160, Tip_L=80, Root_W=12, Tip_W=2.0, Span=100, Chamfer_L=34, TipOffset=0, TipInset=0, TipPost_h=0, HasBluntTip=false, TipBase=0);
 					
 
