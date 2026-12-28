@@ -848,7 +848,7 @@ module Batt_Door(Tube_OD=PML98Body_OD, Door_X=Batt_Door_X, InnerTube_OD=PML38Bod
 
 	// Battery size
 	LiPo2S_Batt_X=20.5;
-	LiPo2S_Batt_Y=12.2;
+	LiPo2S_Batt_Y=12.7;
 	LiPo2S_Batt_Z=40; // was 43
 
 	module LiPo2S_BattHole(Xtra_X=0,Xtra_Y=0, Xtra_Z=0){
