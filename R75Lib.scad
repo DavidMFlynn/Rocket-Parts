@@ -30,8 +30,9 @@ function R75Lib_Rev()="R75Lib Rev 0.9.7";
 // R75_MotorNutStop(MT_ID=ULine38Body_ID, Hole_d=8);
 // R75_MotorTubeTopperTR(OD=ULineH75Body_ID, ID=ULine38Body_OD, MT_ID=ULine38Body_ID-3);
 // R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID);  // One small servo w/ shock cord attachment.
-// R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=false);
-// R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=true); // for bottom of ebay
+// R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID, nBolts=3, HasLargeInnerBearing=true, HasAlTube=true, HasSecondServo=true);
+// R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=false, HasLargeInnerBearing=false);
+// R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=true, HasLargeInnerBearing=false); // for bottom of ebay
 // R75_PetalHub(OD=BT75Coupler_OD, nPetals=nPetals, nBolts=nPetals*2, Skirt_h=1, HasCenterHole=false); // for bottom of ebay
 // R75_NC_Base_PetalHub(Body_OD=Body_OD, Body_ID=Body_ID); // for bottom of nosecone
 // R75_NC_GPS_Mounting_Plate(OD=ULineH75Body_ID, nBolts=6, Skirt_h=5, HasAlTube=true);

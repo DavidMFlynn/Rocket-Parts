@@ -3,7 +3,7 @@
 // Filename: Rocket75C.scad
 // by David M. Flynn
 // Created: 8/6/2023 
-// Revision: 1.4.1  6/22/2025 
+// Revision: 1.4.2  12/29/2026 
 // Units: mm
 // ***********************************
 //  ***** Notes *****
@@ -12,7 +12,8 @@
 //  Target motor is L1000W
 //
 //  Dual Deploy:
-//   Mission Control V3 / RocketServo X2
+//   Mission Control V3 / Rocket Servo 2
+//   Blue Raven / Rocket Servo 2
 //
 //  ***** Parts *****
 //
@@ -52,6 +53,7 @@
 //
 //  ***** History *****
 //
+// 1.4.2  12/29/2026 Rebuilt ebay for dual altimeters.
 // 1.4.1  6/22/2025  Updated tube lengths.
 // 1.4.0  6/15/2025  Updated for L1000W race at XPRS 2025
 // 1.3.1  2/11/2025  Updated to current libs.
@@ -92,19 +94,20 @@
 //
 // *** Ball Lock ***
 //
-// STB_LockDisk(Body_ID=Body_ID, nLockBalls=nLockBalls, HasLargeInnerBearing=false, Xtra_r=0.2);
-// rotate([180,0,0]) R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID);
-// R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=false); // for top of ebay
-// R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=true); // for bottom of ebay
+// STB_LockDisk(Body_ID=Body_ID, nLockBalls=nLockBalls, HasLargeInnerBearing=true, Xtra_r=0.2);
+// rotate([180,0,0]) R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID, nBolts=3, HasLargeInnerBearing=true, HasAlTube=true, HasSecondServo=true);
+
+// R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=false, HasLargeInnerBearing=true); // for top of ebay
+// R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=true, HasLargeInnerBearing=true); // for bottom of ebay
 // rotate([180,0,0]) STB_TubeEnd(Body_ID=Body_ID, nLockBalls=nLockBalls, Body_OD=Body_OD, Engagement_Len=Engagement_Len);
 //
 // *** petal deployer ***
 //
-// PD_NC_PetalHub(OD=Coupler_OD, nPetals=3, HasReplaceableSpringHolder=false, nRopes=3, ShockCord_a=-1, HasThreadedCore=false, ST_DSpring_ID=SE_Spring_CS4323_ID(), ST_DSpring_OD=SE_Spring_CS4323_OD(), CouplerTube_ID=0, CouplerTubeLen=0);// for dual deploy only
-// R75_PetalHub(Body_OD=Body_OD, Body_ID=Body_ID, Coupler_OD=Coupler_OD);
+// PD_NC_PetalHub(OD=Slider_OD, nPetals=nPetals, HasReplaceableSpringHolder=false, nRopes=3, ShockCord_a=-1, HasThreadedCore=false, ST_DSpring_ID=SE_Spring_CS4323_ID(), ST_DSpring_OD=SE_Spring_CS4323_OD(), CouplerTube_ID=0, CouplerTubeLen=0);// for dual deploy only
+// R75_PetalHub(OD=Slider_OD, nPetals=nPetals, nBolts=nPetals*2, Skirt_h=1, HasCenterHole=true);
 // rotate([-90,0,0]) PD_PetalSpringHolder2();
-// PD_Petals2(OD=Coupler_OD, Len=200, nPetals=3, Wall_t=1.8, AntiClimber_h=4, HasLocks=false);
-// PD_Petals2(OD=Coupler_OD, Len=110, nPetals=3, Wall_t=1.8, AntiClimber_h=4, HasLocks=false);
+// PD_Petals2(OD=Slider_OD, Len=200, nPetals=nPetals, Wall_t=1.8, AntiClimber_h=4, HasLocks=false);
+// PD_Petals2(OD=Slider_OD, Len=110, nPetals=nPetals, Wall_t=1.8, AntiClimber_h=4, HasLocks=false);
 //
 //  *** Spring Handling ***
 // SE_SlidingSpringMiddle(OD=Coupler_OD, nRopes=3, SliderLen=40, SpLen=40, SpringStop_Z=20, UseSmallSpring=true);
@@ -165,6 +168,7 @@ $fn=$preview? 24:90;
 
 nLockBalls=5;
 Engagement_Len=20;
+nPetals=3;
 
 nFins=5;
 Fin_Post_h=10;
@@ -191,10 +195,24 @@ Fin_TipOffset=20*Scale;
 Fin_Chamfer_L=18*Scale;
 /**/
 
+//*
+// BlueTube II
 Body_OD=BT75Body_OD;
 Body_ID=BT75Body_ID;
 Coupler_OD=BT75Coupler_OD;
 Coupler_ID=BT75Coupler_ID;
+Slider_OD=BT75Body_ID-0.5;
+/**/
+
+/*
+// ULine 75 Heavy
+Body_OD=ULineH75Body_OD;
+Body_ID=ULineH75Body_ID;
+Coupler_OD=BT75Coupler_OD;
+Coupler_ID=BT75Coupler_ID;
+Slider_OD=ULineH75Body_ID-0.5;
+/**/
+
 
 MotorTube_OD=BT54Body_OD;
 MotorTube_ID=BT54Body_ID;
@@ -216,8 +234,6 @@ FinInset_Len=5;
 Can_Len=Fin_Root_L+FinInset_Len*2;
 TailCone_Len=35;
 Bolt4Inset=4;
-ShockCord_a=35;
-CouplerLenXtra=-5;
 RailGuideLen=30;
 RailGuide_h=Body_OD/2+2;
 
@@ -264,7 +280,7 @@ module ShowRocket(ShowInternals=false, DualDeploy=false, ShowDoors=false){
 		translate([0,0,BodyTube_Z+BodyTubeLen+15+Overlap*2-9.2]) rotate([0,0,200]) rotate([180,0,0]) 
 			R75_PetalHub(Body_OD=Body_OD, Body_ID=Body_ID, Coupler_OD=Coupler_OD);
 		translate([0,0,BodyTube_Z+BodyTubeLen+15+Overlap*2-19]) 
-			rotate([0,0,200]) rotate([180,0,0]) PD_Petals(OD=Coupler_OD, Len=150, nPetals=3);
+			rotate([0,0,200]) rotate([180,0,0]) PD_Petals(OD=Coupler_OD, Len=150, nPetals=nPetals);
 	}
 	
 	if (ShowInternals==false)
