@@ -3,13 +3,15 @@
 // Filename: Rocket75C.scad
 // by David M. Flynn
 // Created: 8/6/2023 
-// Revision: 1.4.2  12/29/2026 
+// Revision: 1.4.4  12/31/2026 
 // Units: mm
 // ***********************************
 //  ***** Notes *****
 //
 //  Rocket with 75mm Body and 54mm motor. 
 //  Target motor is L1000W
+//
+//  12/30/2026 Orange Go Fast, PCTG and ULine 3" heavy mailing tube.
 //
 //  Dual Deploy:
 //   Mission Control V3 / Rocket Servo 2
@@ -20,39 +22,42 @@
 // BlueTube 2.0 3" Body Tube by 315mm (for dual deploy)
 // BlueTube 2.0 3" Body Tube by 720mm
 // Blue Tube 2.1" Body Tube by 690mm
-// 45" Parachute
-// 1/8" Paracord (3 feet)
-// 1/2" Braided Nylon Shock Cord (20 feet)
+// 14" Drogue Parachute
+// 45" Main Parachute
+// 1/2" Braided Nylon Shock Cord (40 feet)
 //
 //  ***** Hardware *****
 //    Note: Qty for Single Deploy/Qty for Dual Deploy
 // 5/32" x 1/8" Plastic Rivets (3 req) Nosecone
-// #8-32 x 3/4" Button Head Cap Screw (2 req) Rail Buttons
-// #4-40 x 1/2" Socket Head Cap Screw (3/6 req) Ball Lock
-// #4-40 x 3/8" Button Head Cap Screw (6/10 req) Doors
-// #4-40 x 3/8" Socket Head Cap Screw (3 req) PetalHub
-// #4-40 x 1/4" Button Head Cap Screw (6/12 req) Petals
-// #4-40 x 1/4" Button Head Cap Screw (6/9 req) Couplers
+// #6-32 x 3/4" Button Head Cap Screw (4 req) Rail Guides
+// #4-40 x 1/2" Socket Head Cap Screw (10 req) Ball Lock
+// #4-40 x 3/8" Button Head Cap Screw (10 req) Doors
+// #4-40 x 3/8" Socket Head Cap Screw (6 req) PetalHub
+// #4-40 x 1/4" Button Head Cap Screw (12 req) Petals
+// #4-40 x 1/4" Button Head Cap Screw (10 req) Couplers
 // #4-40 x 1/4" Button Head Cap Screw (4 req) Altimeter
-// #2-56 x 1/4" Socket Head Cap Screw (2/4 req) Servo
-// MR84-2RS Bearing (5/10 req) Ball Lock
-// 3/8" Delrin Ball (3/6 req) Ball Lock
-// 4mm Dia. x 10mm Undersize Steel Dowel (3/6 req) Ball Lock
-// 4mm Dia. x 16mm Undersize Steel Dowel (3/6 req) Ball Lock
-// 3/16" Dia x 1/8" Disc Magnet N42 (2/4 req) Ball Lock
-// SG90 or MG90S Micro Servo (1/2 req) Ball Lock
-// C&K Rotary Switch (1/2 req) Battery Door
+// #2-56 x 1/4" Socket Head Cap Screw (8 req) Servo
+// MR84-2RS Bearing (10 req) Ball Lock
+// 6704 Bearing (2 reg) Ball Lock
+// 3/8"(10mm) Delrin Ball (10 req) Ball Lock
+// 4mm Dia. x 10mm Undersize Steel Dowel (10 req) Ball Lock
+// 4mm Dia. x 20mm Undersize Steel Dowel (4 req) Ball Lock
+// 3/16" Dia x 1/8" Disc Magnet N42 (4 req) Ball Lock
+// MG90S Micro Servo (4 req) Ball Lock
+// Mag Switch Switch (2 req) Battery Door
 // Mission Control V3 Altimeter PCBA
-// Rocket Servo PCBA (1/2 req)
+// Rocket Servo 2 PCBA (2 req)
 // FeatherWeight GPS
-// 1/4" Rail Button (2 req)
-// CS4323 Spring (1/2 req)
-// 5/16" Dia x 1-1/4" Spring (3/6 req) PetalHub
+// 1010 x 35mm Rail Guide (2 req)
+// CS4323 Spring (3 req)
+// 5/16" Dia x 1-1/4" Spring (6 req) PetalHub
 // 1/2" Dia x 0.035" Wall x 74mm Long Aluminum Tube (2 req) UpperRailGuideMount,NC_ShockcordRing75
-// 1/2" Dia x 0.035" Wall x 68mm Long Aluminum Tube (2 req) R75_BallRetainerTop
+// 1/2" Dia x 0.035" Wall x 74mm Long Aluminum Tube (2 req) R75_BallRetainerTop
 //
 //  ***** History *****
 //
+// 1.4.4  12/31/2026 Updated parts list.
+// 1.4.3  12/30/2026 New variant: ULine Heavy 3" using PCTG. Dual deploy only.
 // 1.4.2  12/29/2026 Rebuilt ebay for dual altimeters.
 // 1.4.1  6/22/2025  Updated tube lengths.
 // 1.4.0  6/15/2025  Updated for L1000W race at XPRS 2025
@@ -72,44 +77,47 @@
 //
 // *** Nosecode ***
 //
-// BluntOgiveNoseCone(ID=Coupler_OD, OD=Body_OD, L=NC_Len, Base_L=NC_Base_L, Tip_R=NC_Tip_r, Wall_T=NC_Wall_t, LowerPortion=false, FillTip=true);
+// BluntOgiveNoseCone(ID=Coupler_OD, OD=Body_OD, L=NC_Len, Base_L=NC_Base_L, nRivets=3, RivertInset=0, Tip_R=NC_Tip_r, Wall_T=NC_Wall_t, LowerPortion=false, FillTip=true);
 //
 // NC_ShockcordRing75(Body_OD=Body_OD, Body_ID=Body_ID, NC_Base_L=NC_Base_L);
-//
-// *** Electronics Bay ***
-//
-// rotate([180,0,0]) EBay(DualDeploy=false, TopOnly=true, BottomOnly=false, ShowDoors=false);
-// EBay(DualDeploy=false, TopOnly=false, BottomOnly=true, ShowDoors=false);
 //
 // *** Dual Deploy Electronics Bay ***
 //
 // rotate([180,0,0]) EBay(DualDeploy=true, TopOnly=true, BottomOnly=false, ShowDoors=false);
 // EBay(DualDeploy=true, TopOnly=false, BottomOnly=true, ShowDoors=false);
 // 
-// *** Doors ***
+// BlueRavenMount(); // Backup altimeter mount
+// FW_MagSw_Mount(HasMountingEars=false, Reversed=false); // optional: for GPS in nosecone
 //
-// rotate([-90,0,0]) EB_AltDoor(Tube_OD=Body_OD, BlankDoor=false, IsLoProfile=true);
-// rotate([-90,0,0]) EB_BattDoor(Tube_OD=Body_OD, HasSwitch=true, DoubleBatt=false);
-// RocketServoHolderRevC(IsDouble=false);
+// *** Doors ***
+// Mission Control V3 + Blue Raven
+// 2 X Rocket Servo 2
+// 2 X 2S1P 320mAh LiPo Battery + 2 X Featherweight Magnetic Switch
+//
+// rotate([-90,0,0]) EB_AltDoor(Tube_OD=Body_OD, BlankDoor=false, IsLoProfile=true, EndFlat_t=0.5);
+// rotate([-90,0,0]) EB_DoubleRocketServo2Door(Tube_OD=Body_OD, HasMagSwitch=false, HasBatt=false, BlankDoor=false, EndFlat_t=0.5, ForceLongDoor=true);
+// rotate([-90,0,0]) EB_Batt_DoorMagSW(Tube_OD=Body_OD, HasMagSwitch=true, BlankDoor=false, TwoBatteries=true, EndFlat_t=0.5, ForceLongDoor=false);
 //
 // *** Ball Lock ***
 //
 // STB_LockDisk(Body_ID=Body_ID, nLockBalls=nLockBalls, HasLargeInnerBearing=true, Xtra_r=0.2);
-// rotate([180,0,0]) R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID, nBolts=3, HasLargeInnerBearing=true, HasAlTube=true, HasSecondServo=true);
-
+// rotate([180,0,0]) R75_BallRetainerTop(Body_OD=Body_OD, Body_ID=Body_ID, nBolts=nEBayBolts, HasLargeInnerBearing=true, HasAlTube=true, HasSecondServo=true);
 // R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=false, HasLargeInnerBearing=true); // for top of ebay
 // R75_BallRetainerBottom(Body_ID=Body_ID, HasPD_Ring=true, HasLargeInnerBearing=true); // for bottom of ebay
 // rotate([180,0,0]) STB_TubeEnd(Body_ID=Body_ID, nLockBalls=nLockBalls, Body_OD=Body_OD, Engagement_Len=Engagement_Len);
 //
 // *** petal deployer ***
 //
-// PD_NC_PetalHub(OD=Slider_OD, nPetals=nPetals, HasReplaceableSpringHolder=false, nRopes=3, ShockCord_a=-1, HasThreadedCore=false, ST_DSpring_ID=SE_Spring_CS4323_ID(), ST_DSpring_OD=SE_Spring_CS4323_OD(), CouplerTube_ID=0, CouplerTubeLen=0);// for dual deploy only
+MainPetal_Len=200;
+DroguePetal_Len=110;
+// PD_NC_PetalHub(OD=Slider_OD, nPetals=nPetals, HasReplaceableSpringHolder=false, nRopes=3, ShockCord_a=-1, HasThreadedCore=false, ST_DSpring_ID=SE_Spring_CS4323_ID(), ST_DSpring_OD=SE_Spring_CS4323_OD(), CouplerTube_ID=0, CouplerTubeLen=0, CenterHole_d=21); 
 // R75_PetalHub(OD=Slider_OD, nPetals=nPetals, nBolts=nPetals*2, Skirt_h=1, HasCenterHole=true);
-// rotate([-90,0,0]) PD_PetalSpringHolder2();
-// PD_Petals2(OD=Slider_OD, Len=200, nPetals=nPetals, Wall_t=1.8, AntiClimber_h=4, HasLocks=false);
-// PD_Petals2(OD=Slider_OD, Len=110, nPetals=nPetals, Wall_t=1.8, AntiClimber_h=4, HasLocks=false);
+// rotate([-90,0,0]) PD_PetalSpringHolder();
+// PD_Petals(OD=Slider_OD, Len=MainPetal_Len, nPetals=nPetals, Wall_t=1.8, AntiClimber_h=4, HasLocks=false);
+// PD_Petals(OD=Slider_OD, Len=DroguePetal_Len, nPetals=nPetals, Wall_t=1.8, AntiClimber_h=4, HasLocks=false);
 //
 //  *** Spring Handling ***
+// 
 // SE_SlidingSpringMiddle(OD=Coupler_OD, nRopes=3, SliderLen=40, SpLen=40, SpringStop_Z=20, UseSmallSpring=true);
 // SE_SpringEndTop(OD=Coupler_OD-IDXtra, Tube_ID=BT75Coupler_OD-IDXtra-3.6, nRopeHoles=3, CutOutCenter=true); // easier option
 // rotate([180,0,0]) SE_SpringEndTypeA(Coupler_OD=Coupler_OD, Coupler_ID=Coupler_ID, nRopes=3); // preferred option
@@ -124,6 +132,7 @@
 //
 // FinCan(LowerHalfOnly=false, UpperHalfOnly=true);
 // rotate([180,0,0]) FinCan(LowerHalfOnly=true, UpperHalfOnly=false);
+// 
 // MotorRetainer();
 //
 // RocketFin(HasSpiralVaseRibs=false);
@@ -170,32 +179,8 @@ nLockBalls=5;
 Engagement_Len=20;
 nPetals=3;
 
-nFins=5;
-Fin_Post_h=10;
-Fin_Root_L=200;
-Fin_Root_W=8.6;
-Fin_Tip_W=1; // not used
-Fin_Tip_L=82;
-Fin_Span=82;
-Fin_TipOffset=30;
-Fin_Chamfer_L=38;
 
 /*
-// Old fins
-Scale=1.1808;
-echo("Scale on Rocket65 = ",Scale);
-nFins=5;
-Fin_Post_h=10;
-Fin_Root_L=160*Scale;
-Fin_Root_W=6*Scale;
-Fin_Tip_W=3.0;
-Fin_Tip_L=70*Scale;
-Fin_Span=70*Scale;
-Fin_TipOffset=20*Scale;
-Fin_Chamfer_L=18*Scale;
-/**/
-
-//*
 // BlueTube II
 Body_OD=BT75Body_OD;
 Body_ID=BT75Body_ID;
@@ -204,7 +189,7 @@ Coupler_ID=BT75Coupler_ID;
 Slider_OD=BT75Body_ID-0.5;
 /**/
 
-/*
+//*
 // ULine 75 Heavy
 Body_OD=ULineH75Body_OD;
 Body_ID=ULineH75Body_ID;
@@ -226,15 +211,27 @@ NC_Wall_t=2.2;
 NC_Base_L=15;
 
 MainBay_Len=315;
-EBay_Len=162;
+EBay_Len=158; // was 162
+nEBayBolts=5;
 BodyTubeLen=720;
 MotorTubeLen=690;
+
+
+nFins=5;
+Fin_Post_h=Body_OD/2-MotorTube_OD/2-1.2;
+Fin_Root_L=200;
+Fin_Root_W=8.6;
+Fin_Tip_W=1; // not used
+Fin_Tip_L=82;
+Fin_Span=82;
+Fin_TipOffset=30;
+Fin_Chamfer_L=38;
 
 FinInset_Len=5;
 Can_Len=Fin_Root_L+FinInset_Len*2;
 TailCone_Len=35;
 Bolt4Inset=4;
-RailGuideLen=30;
+RailGuideLen=35;
 RailGuide_h=Body_OD/2+2;
 
 module ShowRocket(ShowInternals=false, DualDeploy=false, ShowDoors=false){
@@ -321,7 +318,7 @@ module EBay(DualDeploy=false, TopOnly=false, BottomOnly=false, ShowDoors=false){
 	ExtraBolts=DualDeploy? []:[90];
 	
 	EB_Electronics_BayUniversal(Tube_OD=Body_OD, Tube_ID=Body_ID, DoorAngles=Doors, Len=EBay_Len, 
-									nBolts=3, BoltInset=7.5, ShowDoors=ShowDoors,
+									nBolts=nEBayBolts, BoltInset=7.5, ShowDoors=ShowDoors,
 									HasFwdIntegratedCoupler=false, HasFwdShockMount=false,
 									HasAftIntegratedCoupler=false, HasAftShockMount=false,
 									HasRailGuide=false, RailGuideLen=35,
@@ -392,8 +389,10 @@ module UpperRailBtnMount75(){
 //UpperRailBtnMount75();
 
 module FinCan(LowerHalfOnly=false, UpperHalfOnly=false){
+	RailGuide_z=RailGuideLen/2+15;
+	
 	FC2_FinCan(Body_OD=Body_OD, Body_ID=Body_ID, Can_Len=Can_Len,
-				MotorTube_OD=MotorTube_OD, RailGuide_h=RailGuide_h, RailGuide_z=25, RailGuideLen=RailGuideLen,
+				MotorTube_OD=MotorTube_OD, RailGuide_h=RailGuide_h, RailGuide_z=RailGuide_z, RailGuideLen=RailGuideLen,
 				nFins=nFins, HasIntegratedCoupler=true, Coupler_Len=15, nCouplerBolts=nFins,
 				HasMotorSleeve=true, HasAftIntegratedCoupler=false,
 				Fin_Root_W=Fin_Root_W, Fin_Root_L=Fin_Root_L, Fin_Post_h=Fin_Post_h, Fin_Chamfer_L=Fin_Chamfer_L,

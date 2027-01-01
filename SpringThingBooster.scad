@@ -421,12 +421,12 @@ module STB_TubeEnd(Body_ID=BT75Body_ID, nLockBalls=nLockBalls,
 			
 			// Engagement end
 			translate([0,0,Engagement_Len/2-ChamferLen])
-			difference(){
-				cylinder(d1=Ring_OD, d2=Body_OD, h=ChamferLen, $fn=$preview? 90:360);
-				
-				translate([0,0,-Overlap])
-					cylinder(d=Body_ID+IDXtra*3, h=ChamferLen+Overlap*2, $fn=$preview? 90:360);
-			} // difference
+				difference(){
+					cylinder(d1=Ring_OD, d2=Body_OD, h=ChamferLen, $fn=$preview? 90:360);
+					
+					translate([0,0,-Overlap])
+						cylinder(d=Body_ID+IDXtra*3, h=ChamferLen+Overlap*2, $fn=$preview? 90:360);
+				} // difference
 			
 			// Tube end
 			translate([0,0,-Engagement_Len/2-10-ChamferLen+1])
@@ -809,7 +809,7 @@ module STB_BallRetainerTop(Body_ID=BT75Body_ID, Outer_OD=0, Engagement_d=BT75Bod
 
 } // STB_BallRetainerTop
 
-//*
+/*
 STB_BallRetainerTop(Body_ID=BT75Body_ID, Outer_OD=BT75Body_OD, Engagement_d=BT75Body_ID, nLockBalls=5,
 			HasIntegratedCouplerTube=true, IntegratedCouplerSkirtLen=13, nBolts=0, Bolt_a=0,
 			IntegratedCouplerLenXtra=-11,
